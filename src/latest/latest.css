@@ -216,6 +216,8 @@ html.lt-html.lt-dark {
 
 .lt-p-first {
     margin-top: 55.5px;
+    /* Her opening line, a touch firmer than the light body text. */
+    font-weight: 400;
 }
 
 .lt-links {
