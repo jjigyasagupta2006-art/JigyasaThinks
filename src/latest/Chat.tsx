@@ -512,16 +512,16 @@ export default function Chat() {
         }, 650 + Math.min(900, answer.length * 6));
     };
 
-    const left = corner.endsWith('l');
     return (
         <div className="jc" ref={rootRef} data-corner={corner} data-view={view}>
             <div className="jc-panel" ref={panelRef} hidden>
                 <section className="jc-window" aria-label="Chat with Jigyasa">
                     <header className="jc-head" ref={headRef}>
-                        <button type="button" className="jc-title" aria-label="Hide Chat with Jigyasa" onClick={() => api.current?.hide()}>
-                            Chat with Jigyasa
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={left ? { rotate: '180deg' } : undefined}>
-                                <path d="M9 6l6 6-6 6" />
+                        {/* Says what it does: closes the chat, back to the portfolio. */}
+                        <button type="button" className="jc-title" onClick={() => api.current?.hide()}>
+                            Close chat
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M7 7l10 10M17 7L7 17" />
                             </svg>
                         </button>
                     </header>
