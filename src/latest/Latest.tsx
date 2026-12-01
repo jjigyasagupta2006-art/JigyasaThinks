@@ -209,10 +209,10 @@ export default function Latest() {
                         </div>
                     </div>
                     <p className="lt-muted lt-p lt-p-first" {...ent(80)}>
-                        {SITE.about}
+                        I tend to look twice at things most people look past.
                     </p>
                     <p className="lt-muted lt-p" {...ent(110)}>
-                        {SITE.intro}
+                        I question, experiment, connect ideas, and occasionally get lost down rabbit holes. It’s how I find interesting problems to solve and turn them into experiences worth interacting with.
                     </p>
                     <p className="lt-links" {...ent(170)}>
                         <span className="lt-talk-line">
@@ -543,7 +543,7 @@ function Footer({ onTop, onContact }: { onTop: (e: React.MouseEvent) => void; on
                         </span>
                     ))}
                 </div>
-                <span>{SITE.about}</span>
+                <span>Life’s brewing, and so am I.</span>
             </div>
             <footer className="lt-foot" ref={footRef} style={{ '--lt-dither': mask } as CSSProperties}>
                 <svg className="lt-foot-ink" aria-hidden="true" focusable="false">

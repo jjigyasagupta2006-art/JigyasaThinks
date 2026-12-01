@@ -52,12 +52,13 @@ function Tile({ t, gridH, href, title }: { t: Placed; gridH: number; href: strin
         height: `${(t.h / gridH) * 100}%`,
         ['--ar' as string]: `${t.w} / ${t.h}`,
     };
-    // The original's wobble: the tile drifts toward the pointer by 1/20 of its offset.
+    // The original's wobble, calmer: the tile drifts a little toward the pointer.
     const move = (e: PointerEvent<HTMLAnchorElement>) => {
         if (e.pointerType !== 'mouse') return;
         const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty('--wx', `${((e.clientX - (r.left + r.width / 2)) / 20).toFixed(2)}px`);
-        e.currentTarget.style.setProperty('--wy', `${((e.clientY - (r.top + r.height / 2)) / 20).toFixed(2)}px`);
+        // A gentle drift (a third of the original's /20), eased by the CSS transition.
+        e.currentTarget.style.setProperty('--wx', `${((e.clientX - (r.left + r.width / 2)) / 60).toFixed(2)}px`);
+        e.currentTarget.style.setProperty('--wy', `${((e.clientY - (r.top + r.height / 2)) / 60).toFixed(2)}px`);
     };
     const leave = (e: PointerEvent<HTMLAnchorElement>) => {
         e.currentTarget.style.setProperty('--wx', '0px');

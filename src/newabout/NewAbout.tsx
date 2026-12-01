@@ -1,14 +1,15 @@
 import '@fontsource/old-standard-tt/400.css';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { SITE } from '../neww/site';
-import Journey, { Lines } from './Journey';
+import Journey from './Journey';
 import './newabout.css';
 
 /** The collage's grid height: it ends just under the polaroid (the window is 660 of it). */
 const STAGE_H = 760;
 
-/** Her hello under the photo, with the line breaks of her Figma design. */
-const INTRO = ["Hi, I'm Jigyasa. Designer by day, curious human the rest of the", 'time. I like taking messy ideas and untangling them until they', 'feel clear, simple and just… right.'];
+/** Her hello under the photo, in her words. */
+const INTRO =
+    "Hi, I'm Jigyasa. A designer by profession, an observer by habit, and someone who rarely takes things at face value. I enjoy exploring ideas, connecting unexpected dots, and making sense of things that seem a little all over the place. There's usually more to a problem than meets the eye, and that's the part I love figuring out.";
 
 /**
  * /newabout: her About page, a scrapbook collage after the moodboard she chose (a
@@ -147,7 +148,7 @@ export default function NewAbout() {
             </div>
 
             {/* A short hello, and her journey threading down from it (Journey.tsx). */}
-            <Lines className="na-intro" lines={INTRO} />
+            <p className="na-intro">{INTRO}</p>
             <Journey />
 
             <nav className="na-end" aria-label="Links">

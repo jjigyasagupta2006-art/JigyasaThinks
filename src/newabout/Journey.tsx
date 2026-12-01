@@ -97,15 +97,12 @@ export default function Journey() {
         let nodes: SVGCircleElement[] = [];
 
         const refit = () => {
-            const intro = document.querySelector<HTMLElement>('.na-intro');
             if (root.clientWidth >= WIDE) {
-                fitTo(intro, FIGMA.introW);
                 FIGMA.stops.forEach((st, i) => {
                     fitTo(stops[i].querySelector<HTMLElement>('.jn-title'), st.titleW + 1);
                     fitTo(stops[i].querySelector<HTMLElement>('.jn-text'), st.text[2]);
                 });
             } else {
-                if (intro) intro.style.letterSpacing = '';
                 root.querySelectorAll<HTMLElement>('.jn-title, .jn-text').forEach((e) => (e.style.letterSpacing = ''));
             }
         };

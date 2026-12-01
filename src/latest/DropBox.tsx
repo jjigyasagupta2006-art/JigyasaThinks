@@ -54,13 +54,27 @@ const scaleFor = (width: number) => Math.min(0.85, Math.max(0.5, width / 1460));
 export default function DropBox({ onContact }: { onContact(): void }) {
     const areaRef = useRef<HTMLDivElement>(null);
     const els = useRef<(HTMLDivElement | null)[]>([]);
-    const down = useRef<{ x: number; y: number } | null>(null);
     const [scale, setScale] = useState(0.85);
     const [started, setStarted] = useState(false);
+    /** Bumped when the box's width changes a lot: the pieces are resized and dropped in again. */
+    const [gen, setGen] = useState(0);
 
     useEffect(() => {
         const area = areaRef.current!;
-        setScale(scaleFor(area.offsetWidth));
+        let w = area.offsetWidth;
+        setScale(scaleFor(w));
+        let t = 0;
+        const ro = new ResizeObserver(() => {
+            window.clearTimeout(t);
+            t = window.setTimeout(() => {
+                const nw = area.offsetWidth;
+                if (Math.abs(nw - w) < 40) return;
+                w = nw;
+                setScale(scaleFor(nw));
+                setGen((g) => g + 1);
+            }, 200);
+        });
+        ro.observe(area);
         // Once, when it comes into view (as on the original).
         const io = new IntersectionObserver(
             ([e]) => {
@@ -72,16 +86,21 @@ export default function DropBox({ onContact }: { onContact(): void }) {
             { threshold: 0.3 },
         );
         io.observe(area);
-        return () => io.disconnect();
+        return () => {
+            io.disconnect();
+            ro.disconnect();
+            window.clearTimeout(t);
+        };
     }, []);
 
     useEffect(() => {
         if (!started) return;
-        const { Engine, World, Bodies, Runner, Mouse, MouseConstraint, Body } = Matter;
+        const { Engine, World, Bodies, Runner, Body, Constraint, Sleeping } = Matter;
         const area = areaRef.current!;
         const width = area.offsetWidth;
         const height = area.offsetHeight;
-        const engine = Engine.create();
+        // Pieces at rest fall asleep: nothing is recomputed or redrawn for them until touched.
+        const engine = Engine.create({ enableSleeping: true });
         engine.world.gravity.y = 1.4;
 
         const wall = { isStatic: true };
@@ -111,15 +130,56 @@ export default function DropBox({ onContact }: { onContact(): void }) {
             bodies.push({ el, body, w, h });
         });
 
-        // Drag and throw with a mouse or trackpad. (On touch screens, a finger on the box
-        // keeps scrolling the page instead; a tap still opens the form.)
-        const fine = window.matchMedia('(pointer: fine)').matches;
-        let mouse: Matter.Mouse | null = null;
-        if (fine) {
-            mouse = Mouse.create(area);
-            const m = mouse as unknown as { element: HTMLElement; mousewheel: EventListener };
-            for (const t of ['mousewheel', 'DOMMouseScroll', 'wheel']) m.element.removeEventListener(t, m.mousewheel);
-            World.add(engine.world, MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.15, render: { visible: false } } as Matter.IConstraintDefinition }));
+        // Hold a piece and drag or throw it: with a mouse, a trackpad or a finger. (A finger on the
+        // empty glass still scrolls the page; only the pieces are grabbable.) The piece hangs on a
+        // springy link to the pointer, stiffness 0.15 as on the original, and flies on when let go.
+        const offs: (() => void)[] = [];
+        const at = (e: PointerEvent) => {
+            const r = area.getBoundingClientRect();
+            return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+        for (const { el, body } of bodies) {
+            let link: Matter.Constraint | null = null;
+            let id = -1;
+            let start = { x: 0, y: 0 };
+            const down = (e: PointerEvent) => {
+                if (e.button > 0) return;
+                start = { x: e.clientX, y: e.clientY };
+                delete el.dataset.moved;
+                const p = at(e);
+                Sleeping.set(body, false);
+                link = Constraint.create({ pointA: p, bodyB: body, pointB: { x: p.x - body.position.x, y: p.y - body.position.y }, stiffness: 0.15, damping: 0.05 });
+                (link as unknown as { angleB: number }).angleB = body.angle;
+                World.add(engine.world, link);
+                id = e.pointerId;
+                try {
+                    el.setPointerCapture(id);
+                } catch {
+                    /* fine */
+                }
+            };
+            const move = (e: PointerEvent) => {
+                if (!link || e.pointerId !== id) return;
+                // Moved more than 5 px (the original's rule): a drag or throw, not a tap.
+                if (Math.abs(e.clientX - start.x) >= 5 || Math.abs(e.clientY - start.y) >= 5) el.dataset.moved = '1';
+                link.pointA = at(e);
+                Sleeping.set(body, false);
+            };
+            const up = (e: PointerEvent) => {
+                if (!link || e.pointerId !== id) return;
+                World.remove(engine.world, link);
+                link = null;
+            };
+            el.addEventListener('pointerdown', down);
+            el.addEventListener('pointermove', move);
+            el.addEventListener('pointerup', up);
+            el.addEventListener('pointercancel', up);
+            offs.push(() => {
+                el.removeEventListener('pointerdown', down);
+                el.removeEventListener('pointermove', move);
+                el.removeEventListener('pointerup', up);
+                el.removeEventListener('pointercancel', up);
+            });
         }
         World.add(engine.world, [floor, wallL, wallR, ...bodies.map((b) => b.body)]);
 
@@ -129,42 +189,52 @@ export default function DropBox({ onContact }: { onContact(): void }) {
         const runner = Runner.create();
         Runner.run(runner, engine);
         let raf = 0;
+        let visible = true;
+        /** The last transform written for each piece: only changed ones touch the page. */
+        const last = new Map<HTMLElement, string>();
         const sync = () => {
             for (const { el, body, w, h } of bodies) {
+                if (body.isSleeping) continue;
                 const { x, y } = body.position;
                 if (x < -w || x > width + w || y > height + 100 || y < -100 - h * 8) {
                     Body.setPosition(body, { x: w / 2 + 20 + Math.random() * Math.max(0, width - w - 40), y: h / 2 + 20 + Math.random() * Math.max(0, height - h - 40) });
                     Body.setVelocity(body, { x: 0, y: 0 });
                     Body.setAngularVelocity(body, 0);
                 }
-                el.style.transform = `translate(${body.position.x - w / 2}px, ${body.position.y - h / 2}px) rotate(${body.angle}rad)`;
+                const t = `translate3d(${(body.position.x - w / 2).toFixed(1)}px, ${(body.position.y - h / 2).toFixed(1)}px, 0) rotate(${body.angle.toFixed(4)}rad)`;
+                if (last.get(el) !== t) {
+                    el.style.transform = t;
+                    last.set(el, t);
+                }
             }
-            raf = requestAnimationFrame(sync);
+            raf = visible ? requestAnimationFrame(sync) : 0;
         };
         sync();
         area.dataset.dropped = '';
 
         // Nothing to compute while the box is off screen.
         const io = new IntersectionObserver(([e]) => {
-            runner.enabled = !!e?.isIntersecting;
+            visible = !!e?.isIntersecting;
+            runner.enabled = visible;
+            if (visible && !raf) raf = requestAnimationFrame(sync);
         });
         io.observe(area);
         return () => {
             io.disconnect();
             cancelAnimationFrame(raf);
             Runner.stop(runner);
-            if (mouse) Mouse.clearSourceEvents(mouse);
+            offs.forEach((f) => f());
             World.clear(engine.world, false);
             Engine.clear(engine);
         };
-    }, [started]);
+    }, [started, gen]);
 
     const s = scale;
     return (
         <div className="lt-drop" ref={areaRef}>
             {PIECES.map((p, i) => (
                 <div
-                    key={i}
+                    key={`${gen}-${i}`}
                     ref={(el) => {
                         els.current[i] = el;
                     }}
@@ -172,12 +242,14 @@ export default function DropBox({ onContact }: { onContact(): void }) {
                     role="button"
                     tabIndex={0}
                     aria-label={p.label ? `${p.label[0]}: open the contact form` : p.alt ? `${p.alt}: open the contact form` : 'Open the contact form'}
-                    onPointerDown={(e) => (down.current = { x: e.clientX, y: e.clientY })}
                     onClick={(e) => {
-                        const d = down.current;
-                        down.current = null;
-                        // A click, not a drag (the original's 5 px rule); keyboard clicks have no press.
-                        if (!d || (Math.abs(e.clientX - d.x) < 5 && Math.abs(e.clientY - d.y) < 5)) onContact();
+                        // A tap or click opens the form; a drag or throw (marked while held) doesn't.
+                        const el = e.currentTarget;
+                        if (el.dataset.moved) {
+                            delete el.dataset.moved;
+                            return;
+                        }
+                        onContact();
                     }}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {

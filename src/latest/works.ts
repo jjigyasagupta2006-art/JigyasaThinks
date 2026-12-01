@@ -9,7 +9,6 @@ export const FILTERS = [
     { value: 'all', label: 'Featured', short: 'Featured' },
     { value: 'branding', label: 'Branding', short: 'Branding' },
     { value: 'digital', label: 'Digital experience', short: 'Digital' },
-    { value: 'visual', label: 'Visual design', short: 'Visual' },
 ] as const;
 export type Filter = (typeof FILTERS)[number]['value'];
 
@@ -20,7 +19,8 @@ export type LatestWork = {
     /** Under the card on touch screens, at the right. */
     tag: string;
     href: string;
-    kind: Exclude<Filter, 'all'>;
+    /** Its filter. 'visual' has no filter of its own any more, so those projects show nowhere for now. */
+    kind: Exclude<Filter, 'all'> | 'visual';
     /** Shown under "Featured" (four of them); every project still shows under its own filter. */
     featured?: boolean;
 };

@@ -24,14 +24,16 @@
     --ease-out-sharp: cubic-bezier(0.2, 0, 0, 1);
     --ease-out-back: cubic-bezier(0.2, 0, 0, 1.4);
     --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --lt-font: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    /* Helvetica Neue (Inter where it isn't installed): light, geometric, a touch of tracking. */
+    --lt-font: 'Helvetica Neue', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     position: relative;
     display: flow-root; /* the intro's top margin stays inside the page's background */
     min-height: 100vh;
     overflow-x: clip;
     background: var(--lt-page);
     color: var(--lt-ink);
-    font: 400 17px / 1.75 var(--lt-font);
+    font: 300 17px / 1.75 var(--lt-font);
+    letter-spacing: 0.012em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition:
@@ -202,7 +204,7 @@ html.lt-html.lt-dark {
 .lt h1 {
     margin: 0;
     font-size: 17px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.375;
     color: var(--lt-ink);
 }
@@ -612,7 +614,7 @@ html.lt-html.lt-dark {
     margin: 0;
     color: var(--lt-mute);
     font-size: 14.875px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 21.25px;
     letter-spacing: 0.1em;
 }
@@ -625,7 +627,7 @@ html.lt-html.lt-dark {
     padding-bottom: 2px;
     overflow: hidden;
     font-size: 14.875px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 21.25px;
 }
 
@@ -741,8 +743,14 @@ html.lt-html.lt-dark {
     cursor: pointer;
     text-decoration: none;
     transform: translate3d(var(--wx), var(--wy), 0);
-    transition: transform 0.1s ease-out;
+    /* Slow and soft: the tile glides after the pointer instead of snapping to it. */
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
+}
+
+/* The tiles are links: keep the general link transition (.lt a) from replacing their glide. */
+.lt .sc-tile {
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sc-tile:hover {
@@ -760,19 +768,18 @@ html.lt-html.lt-dark {
     border-radius: 12px;
     background: #fff;
     transform: translate3d(calc(var(--wx) * -1), calc(var(--wy) * -1), 0);
-    /* As on her original: only the movement eases; the shadow is there at once. */
-    transition: transform 0.1s ease-out;
+    transition:
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.6s ease;
 }
 
 @media (hover: hover) {
     .sc-tile:hover .sc-inner {
-        transform: translate3d(calc(var(--wx) * -1), calc(var(--wy) * -1), 0) scale3d(1.03, 1.03, 1);
+        /* Quieter: a small lift and a soft shadow that fades in. */
+        transform: translate3d(calc(var(--wx) * -1), calc(var(--wy) * -1), 0) scale3d(1.012, 1.012, 1);
         box-shadow:
-            0 10px 32px rgba(34, 42, 53, 0.12),
-            0 1px 1px rgba(0, 0, 0, 0.05),
-            0 0 0 1px rgba(34, 42, 53, 0.05),
-            0 4px 6px rgba(34, 42, 53, 0.08),
-            0 24px 108px rgba(47, 48, 55, 0.1);
+            0 8px 24px rgba(34, 42, 53, 0.07),
+            0 2px 6px rgba(34, 42, 53, 0.04);
     }
 }
 
@@ -911,14 +918,16 @@ html.lt-html.lt-dark {
 
 .sc-title {
     margin: 0 0 10px;
-    font: 700 20px / 24px var(--lt-font);
+    font: 500 20px / 24px var(--lt-font);
+    letter-spacing: 0.005em;
     color: var(--lt-ink);
 }
 
 .sc-desc {
     max-width: 1000px;
     margin: 0;
-    font: 400 16px / 22px var(--lt-font);
+    font: 300 16px / 23px var(--lt-font);
+    letter-spacing: 0.012em;
     color: var(--lt-mute);
 }
 
@@ -1038,10 +1047,14 @@ html.lt-html.lt-dark {
     white-space: nowrap;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
     .lt-foot-tagline > span {
         display: none;
     }
+}
+
+.lt-foot-links .lt-link {
+    white-space: nowrap;
 }
 
 .lt-flowers {
@@ -1181,6 +1194,20 @@ html.lt-html.lt-dark {
     backdrop-filter: url(#lt-glass-refract) saturate(1.1);
 }
 
+/* While the page scrolls, the refraction (worked out by the CPU, for the whole box, every frame)
+   gives way to a plain frost the graphics card draws cheaply; it comes back when scrolling stops. */
+.lt[data-scrolling] .lt-foot.has-refraction {
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.1);
+}
+
+/* Each piece on its own layer, so moving one doesn't repaint the box. */
+.lt-drop-piece {
+    contain: layout paint;
+    /* Holding a piece moves it (on touch too), instead of scrolling the page. */
+    touch-action: none;
+}
+
 /* Liquid glass rim: light catching the curved edge, bright at the top left and softer at the
    bottom right (a gradient ring), plus a soft inner shadow for the slab's depth. */
 .lt-foot::before {
@@ -1223,7 +1250,20 @@ html.lt-html.lt-dark {
     display: none;
 }
 
-@media (min-width: 900px) {
+/* Stacked links (narrower screens) take more room at the top: a taller box keeps space to play. */
+@media (max-width: 1099px) {
+    .lt-foot {
+        height: 700px;
+    }
+}
+
+@media (max-width: 639px) {
+    .lt-foot {
+        height: 640px;
+    }
+}
+
+@media (min-width: 1100px) {
     .lt-foot {
         height: 560px;
     }
@@ -1308,7 +1348,7 @@ html.lt-html.lt-dark {
     }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
     .lt-foot-links {
         flex-direction: row;
         justify-content: center;
