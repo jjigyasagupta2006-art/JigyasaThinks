@@ -1,0 +1,565 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Works (/neww), after the Work page of ondastudio.co (Work.tsx has the behaviour).
+   Layout, sizes and timings are the reference's (its CSS, measured in the
+   browser); colours and type are her /neww system: white, her ink and grey, SF
+   Pro, and her pink (#ebb5cb, her old site's highlight) where the reference
+   puts its green.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.wk {
+    /* Card widths follow the screen's height, as on the reference. */
+    --wk-wide: 70vh;
+    --wk-square: 50vh;
+    --wk-gap: 96px;
+    --wk-hl: #ebb5cb;
+    /* The project titles' serif. The reference sets them in ABC Synt (Dinamo), served there as
+       Dinamo's trial file, which is not licensed for a live site; Old Standard TT (SIL Open
+       Font License, @fontsource/old-standard-tt) is the closest open match: the same Scotch
+       letterforms and, at 24 px, the same widths within 1%. With a licence for ABC Synt, add
+       its @font-face and put its name first here. */
+    --wk-title-font: 'Old Standard TT', Georgia, 'Times New Roman', serif;
+    /* This page's margin (the menu's: 30 / 20 / 15 px), so the filters sit level with the menu pill. */
+    --wk-m: 30px;
+
+    position: absolute;
+    inset: 0;
+    background: var(--canvas);
+    color: var(--ink);
+}
+
+@media (max-width: 1280px) {
+    .wk {
+        --wk-wide: 60vh;
+        --wk-square: 40vh;
+    }
+}
+
+@media (max-width: 991px) {
+    .wk {
+        --wk-gap: 32px;
+    }
+}
+
+@media (max-width: 900px) {
+    .wk {
+        --wk-m: 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    .wk {
+        --wk-wide: 45vh;
+        --wk-square: 25vh;
+    }
+}
+
+@media (max-width: 420px) {
+    .wk {
+        --wk-m: 15px;
+    }
+}
+
+/* ── The filters: "Filter by" at the left, the choices centred ─────────── */
+
+.wk-bar {
+    position: absolute;
+    top: var(--wk-m);
+    left: 0;
+    right: 0;
+    z-index: 2;
+    height: 48px;
+}
+
+.wk-filter-by {
+    position: absolute;
+    top: 50%;
+    left: var(--wk-m);
+    margin: 0;
+    font-size: 12px;
+    line-height: 13px;
+    text-transform: uppercase;
+    transform: translateY(-50%);
+}
+
+.wk-filters {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    transform: translate(-50%, -50%);
+}
+
+/* Each choice reads as text between hairlines; its box is text-high, as on the reference. */
+.wk-filter {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 13px;
+    margin-left: -1px;
+    padding: 0 10px;
+    border-left: 1px solid var(--mute);
+    border-right: 1px solid var(--mute);
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 13px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+        border-color 0.2s ease-in-out,
+        color 0.2s ease-in-out,
+        background-color 0.2s ease-in-out;
+}
+
+/* A taller target than the line it draws (the reference's own box is 35 px). */
+.wk-filter::before {
+    content: '';
+    position: absolute;
+    inset: -11px 0;
+}
+
+.wk-filter input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.wk-filter:has(input:checked) {
+    z-index: 1;
+    border-color: var(--ink);
+    background-color: var(--wk-hl);
+    color: var(--ink);
+}
+
+@media (hover: hover) {
+    .wk-filter:hover {
+        z-index: 1;
+        border-color: var(--ink);
+        background-color: var(--wk-hl);
+        color: var(--ink);
+    }
+}
+
+.wk-filter:has(input:focus-visible) {
+    z-index: 2;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* A chosen filter shows a small ×. */
+.wk-x {
+    flex: none;
+    max-width: 0;
+    margin-left: 0;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    transition:
+        max-width 0.2s ease-in-out,
+        margin 0.2s ease-in-out;
+}
+
+.wk-filter:has(input:checked) .wk-x {
+    max-width: 8px;
+    margin-left: 8px;
+}
+
+/* The phone button that opens the filters (hidden on wide screens). */
+.wk-toggle {
+    display: none;
+}
+
+/* ── The strip ──────────────────────────────────────────────────────── */
+
+.wk-list {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.wk-list[data-shown] {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.2s ease-in-out;
+}
+
+/* The loop's quiet jump back to the middle copy: no transitions for that frame. */
+.wk-list[data-instant] * {
+    transition: none !important;
+}
+
+.wk-track {
+    cursor: grabbing;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.wk-rail {
+    display: flex;
+    align-items: center;
+    gap: var(--wk-gap);
+    width: max-content;
+    will-change: transform;
+}
+
+.wk-slide {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    color: var(--mute);
+}
+
+.wk-slide[data-active] {
+    color: var(--ink);
+}
+
+.wk-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transform: scale(0.8);
+    transition: transform 0.2s ease-in-out;
+}
+
+.wk-slide[data-active] .wk-inner {
+    transform: none;
+}
+
+/* The space between a project's title and its picture (40 px on the reference; a little less
+   here, as she asked). The title still rises its 40 px into place. */
+.wk-title-mask {
+    padding-bottom: 28px;
+    overflow: hidden;
+}
+
+.wk-title {
+    margin: 0;
+    font-family: var(--wk-title-font);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: transform 0.4s ease-in-out;
+}
+
+.wk-slide[data-active] .wk-title {
+    opacity: 1;
+    transform: none;
+}
+
+/* The picture: 16:9 or square, sized by the screen's height; her artwork placed by its own fit. */
+.wk-media {
+    position: relative;
+    display: block;
+    width: var(--wk-wide);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--fill, var(--frame));
+    container-type: size;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wk-slide[data-aspect='square'] .wk-media {
+    width: var(--wk-square);
+    aspect-ratio: 1;
+}
+
+.wk-media img {
+    position: absolute;
+    left: calc(var(--inset, 0) * 100cqh);
+    top: calc(var(--inset, 0) * 100cqh);
+    display: block;
+    width: calc(100% - 2 * var(--inset, 0) * 100cqh);
+    height: calc(100% - 2 * var(--inset, 0) * 100cqh);
+    object-fit: var(--fit, cover);
+    object-position: var(--pos, 50% 50%);
+    clip-path: var(--clip, none);
+    -webkit-user-drag: none;
+}
+
+.wk-media:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* No picture yet: a plain card that says so. */
+.wk-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--mute);
+    font-size: 12px;
+    line-height: 13px;
+    text-transform: uppercase;
+}
+
+.wk-media[data-empty] {
+    cursor: default;
+}
+
+.wk-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    margin-top: 40px;
+    font-size: 12px;
+    line-height: 1.08;
+}
+
+.wk-order {
+    display: flex;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The dot before the active card's number opens out. */
+.wk-dot {
+    flex: none;
+    width: 4px;
+    height: 4px;
+    max-width: 0;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    transition:
+        opacity 0.4s ease-in-out,
+        max-width 0.4s ease-in-out,
+        margin 0.4s ease-in-out;
+}
+
+.wk-slide[data-active] .wk-dot {
+    max-width: 10rem;
+    margin-right: 4px;
+    opacity: 1;
+}
+
+.wk-tags {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 25rem;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.4s ease-in-out;
+}
+
+.wk-slide[data-active] .wk-tags {
+    opacity: 1;
+}
+
+.wk-tag {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+}
+
+.wk-tag b {
+    font-weight: 600;
+}
+
+.wk-roles {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.wk-role + .wk-role::before {
+    content: '|';
+    margin: 0 0.25rem;
+}
+
+/* Not ready yet: dims when pointed at (wide screens) or always (small ones), as on the reference. */
+@media (min-width: 992px) {
+    .wk-slide[data-soon]:hover {
+        opacity: 0.6;
+    }
+}
+
+/* ── Below 992 px: the filters open in a full-screen panel ─────────────── */
+
+@media (max-width: 991px) {
+    .wk-filter-by {
+        display: none;
+    }
+
+    .wk-toggle {
+        position: absolute;
+        top: 50%;
+        left: var(--wk-m);
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        height: 32px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--ink);
+        font-size: 12px;
+        line-height: 13px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transform: translateY(-50%);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .wk-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+
+    /* How many filters are on, in a small square that opens when there are any. */
+    .wk-count {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 32px;
+        max-width: 0;
+        height: 32px;
+        margin: 0 8px;
+        overflow: hidden;
+        border: 1px solid var(--ink);
+        background: var(--wk-hl);
+        opacity: 0;
+        transition:
+            opacity 0.2s ease-in-out,
+            max-width 0.2s ease-in-out;
+    }
+
+    .wk-count[data-on] {
+        max-width: 10rem;
+        opacity: 1;
+    }
+
+    .wk-count:not([data-on]) {
+        border-width: 0;
+    }
+
+    /* "+", turning into "×" while the panel is open. */
+    .wk-plus {
+        flex: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .wk-toggle[aria-expanded='true'] .wk-plus {
+        transform: rotate(45deg);
+    }
+
+    .wk-filters {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        background: var(--canvas);
+        opacity: 0;
+        pointer-events: none;
+        transform: none;
+        transition: opacity 0.2s ease-in-out;
+    }
+
+    .wk-filters[data-open] {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* In the panel each choice is a whole box. */
+    .wk-filter {
+        height: auto;
+        margin: 0;
+        padding: 10px;
+        border: 1px solid var(--mute);
+        line-height: 13px;
+    }
+
+    .wk-filter::before {
+        display: none;
+    }
+
+    .wk-slide[data-soon] {
+        opacity: 0.6;
+    }
+
+    .wk-tags {
+        gap: 0.5rem;
+        max-width: 60%;
+    }
+
+    .wk-tag {
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .wk-dot {
+        max-width: 10rem;
+        margin-right: 4px;
+        opacity: 1;
+    }
+}
+
+/* ── Phones ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+    .wk-slide {
+        max-width: 96vw;
+    }
+
+    .wk-media {
+        max-width: 96vw;
+    }
+
+    .wk-footer {
+        flex-direction: column;
+    }
+
+    .wk-tags {
+        align-items: flex-start;
+        max-width: 45vw;
+    }
+
+    .wk-tag {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .wk-roles {
+        justify-content: flex-start;
+    }
+}
+
+/* ── Reduced motion: everything changes at once ───────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .wk *,
+    .wk-list[data-shown] {
+        transition: none !important;
+    }
+}

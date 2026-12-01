@@ -1,0 +1,188 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   "Curiosity", the opening of /neww (Intro.tsx). One maroon panel over the page
+   (which is already there underneath): the round character a little left of
+   centre, the spark and the "Come on in" badge on the right, and a quiet
+   "Skip intro". The whole panel slides away to the left at the end.
+   Colours are her portfolio's: maroon #901C39, cream #F4E4E2, pink #EBB5CB.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.ci {
+    --ci-d: clamp(180px, 46vmin, 440px); /* the character */
+    --ci-b: clamp(96px, 15vmin, 150px); /* the badge */
+    --ci-x: 40%;
+    --ci-y: 54%;
+    --ci-bx: 76%;
+    --ci-by: 40%;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    will-change: transform;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.ci-pos {
+    position: absolute;
+    left: var(--ci-x);
+    top: var(--ci-y);
+    width: var(--ci-d);
+    margin: calc(var(--ci-d) / -2) 0 0 calc(var(--ci-d) / -2);
+    transform: translateY(75vh);
+    will-change: transform;
+}
+
+.ci-float {
+    will-change: transform;
+}
+
+/* Its shadow on the ground, below it: soft, and it shrinks as the character floats up. */
+.ci-shadow {
+    position: absolute;
+    left: 14%;
+    top: 100%;
+    width: 72%;
+    height: 12%;
+    margin-top: 5%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(40, 0, 12, 0.42), rgba(40, 0, 12, 0));
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.ci[data-still] .ci-shadow {
+    opacity: 1;
+}
+
+.ci-body {
+    transform-origin: 50% 100%;
+    will-change: transform;
+}
+
+.ci-char {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.ci-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0);
+}
+
+.ci-lid {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* The spark: a small cream dot hanging on a short line, where the badge will appear. */
+.ci-cue {
+    position: absolute;
+    left: var(--ci-bx);
+    top: var(--ci-by);
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.ci-cue-mark {
+    position: absolute;
+    left: -8px;
+    top: -8px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #f4e4e2;
+}
+
+.ci-cue-mark::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 2px;
+    height: 20px;
+    margin-left: -1px;
+    background: #f4e4e2;
+}
+
+/* The invitation: the words "Come on in" (no circle behind them). It also leads in when pressed. */
+.ci .ci-badge {
+    position: absolute;
+    left: var(--ci-bx);
+    top: var(--ci-by);
+    width: var(--ci-b);
+    height: var(--ci-b);
+    margin: calc(var(--ci-b) / -2) 0 0 calc(var(--ci-b) / -2);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    white-space: nowrap;
+    background: none;
+    color: #f4e4e2;
+    font: 600 clamp(13px, 1.9vmin, 18px) / 1.15 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    text-align: center;
+    cursor: pointer;
+    visibility: hidden;
+    transition: opacity 0.2s ease;
+}
+
+.ci-badge > span {
+    opacity: 0;
+}
+
+.ci .ci-badge:hover {
+    opacity: 0.75;
+}
+
+.ci-badge:focus-visible,
+.ci-skip:focus-visible {
+    outline: 2px solid #f4e4e2;
+    outline-offset: 3px;
+}
+
+.ci .ci-skip {
+    position: absolute;
+    left: clamp(15px, 2.1vw, 30px);
+    bottom: clamp(15px, 2.1vw, 30px);
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 100px;
+    background: rgba(244, 228, 226, 0.14);
+    color: rgba(244, 228, 226, 0.85);
+    font: 500 13px / 1 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ci .ci-skip:hover {
+    background: rgba(244, 228, 226, 0.24);
+    color: #f4e4e2;
+}
+
+/* Reduced motion: the character and the invitation, simply there. */
+.ci[data-still] .ci-pos,
+.ci[data-still] .ci-eyes {
+    transform: none;
+}
+
+.ci[data-still] .ci-badge {
+    visibility: visible;
+}
+
+.ci[data-still] .ci-badge > span {
+    opacity: 1;
+}
+
+/* Tall screens (phones): the character lower and centred, the badge above it on the right. */
+@media (max-aspect-ratio: 4/5) {
+    .ci {
+        --ci-d: min(70vw, 42vh);
+        --ci-x: 50%;
+        --ci-y: 58%;
+        --ci-bx: 72%;
+        --ci-by: 24%;
+    }
+}

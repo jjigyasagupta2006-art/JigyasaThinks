@@ -1,0 +1,1402 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   /latest (Latest.tsx), after cyze.dev's home page: its colours (the same oklch
+   tokens, light and dark), sizes (on its 17 px base), timings and easings,
+   measured from its live page and styles. Her font, SF Pro.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.lt {
+    /* Light theme: her rose, so links stay readable on the light page. */
+    --lt-accent: #b83757;
+    /* A soft pink-white, with plum-tinted text, to match the dark theme's berry. */
+    --lt-page: oklch(97.5% 0.012 350);
+    --lt-ink: oklch(25% 0.045 350);
+    --lt-mute: oklch(43% 0.04 350);
+    --lt-border: oklch(35% 0.04 350 / 0.2);
+    --lt-icon-inner: var(--lt-page);
+    --dur-press: 60ms;
+    --dur-quick: 0.12s;
+    --dur-fast: 0.2s;
+    --dur-mid: 0.3s;
+    --dur-base: 0.4s;
+    --dur-slow: 0.5s;
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out-sharp: cubic-bezier(0.2, 0, 0, 1);
+    --ease-out-back: cubic-bezier(0.2, 0, 0, 1.4);
+    --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --lt-font: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    position: relative;
+    display: flow-root; /* the intro's top margin stays inside the page's background */
+    min-height: 100vh;
+    overflow-x: clip;
+    background: var(--lt-page);
+    color: var(--lt-ink);
+    font: 400 17px / 1.75 var(--lt-font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+        background-color var(--dur-base) ease-out,
+        color var(--dur-base) ease-out;
+}
+
+/* A faint square grid on the page, on the same 40 px grid (fixed to the screen) that her square
+   trail snaps to. It is part of the page's background, so the band of light, the trail and
+   everything else sit above it. */
+.lt::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, var(--lt-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--lt-grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+.lt {
+    --lt-grid: rgb(0 0 0 / 0.02);
+}
+
+.lt.dark {
+    /* Black at 2% can't show on a near-black page, so dark mode uses white at the same strength. */
+    --lt-grid: rgb(255 255 255 / 0.02);
+}
+
+.lt.dark {
+    /* Her light pink (the trail's, the footer's) instead of the reference's blue. */
+    --lt-accent: #ebb5cb;
+    /* Dark: a near-black with the slightest pink (she preferred this to a berry-plum), greys tinted to match. */
+    --lt-page: oklch(19% 0.022 350);
+    /* Text in dark mode: pure white (her request). */
+    --lt-ink: #ffffff;
+    --lt-mute: #ffffff;
+    --lt-border: oklch(80% 0.035 350 / 0.24);
+}
+
+html.lt-html {
+    background: oklch(97.5% 0.012 350);
+    color-scheme: light;
+}
+
+html.lt-html.lt-dark {
+    background: oklch(19% 0.022 350);
+    color-scheme: dark;
+}
+
+.lt ::selection {
+    background-color: var(--lt-accent);
+    color: var(--lt-page);
+}
+
+.lt a {
+    color: var(--lt-ink);
+    text-underline-offset: 3px;
+    transition:
+        color var(--dur-fast) ease-out,
+        text-decoration-color var(--dur-fast) ease-out;
+}
+
+.lt-muted {
+    color: var(--lt-mute);
+}
+
+/* Her square trail, on the page behind everything. */
+.lt-trail {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.lt-trail .ab-hero-trail {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+.lt-main {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    max-width: 1440px;
+    margin: 68px auto 0;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 85px;
+}
+
+@media (min-width: 640px) {
+    .lt-main {
+        margin-top: 42.5px;
+        padding: 0 40px;
+        gap: 136px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .lt-main {
+        margin-top: 100px;
+        padding: 0 100px;
+    }
+}
+
+/* The band of light, behind the top of the page. */
+.lt-rays {
+    position: absolute;
+    top: -68px;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    height: clamp(306px, 40vh, 408px);
+    overflow: hidden;
+    pointer-events: none;
+    transform: translateX(-50%);
+}
+
+@media (min-width: 640px) {
+    .lt-rays {
+        top: -42.5px;
+        height: clamp(238px, 32vh, 374px);
+    }
+}
+
+@media (min-width: 1024px) {
+    .lt-rays {
+        top: -100px;
+    }
+}
+
+.lt-rays canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ── Intro ──────────────────────────────────────────────────────────────── */
+
+.lt-intro {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.lt-intro-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.lt-intro-name {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.375;
+}
+
+.lt h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.375;
+    color: var(--lt-ink);
+}
+
+.lt-p {
+    margin: 13px 0 0;
+    line-height: 1.625;
+}
+
+.lt-p-first {
+    margin-top: 55.5px;
+}
+
+.lt-links {
+    margin: 55.5px 0 0;
+    line-height: 1.625;
+}
+
+/* Links with an icon at the left; they slide right on hover, and the icon turns into an arrow. */
+.lt-link {
+    position: relative;
+    display: inline-block;
+    color: var(--lt-accent) !important;
+    text-decoration: none;
+    transition:
+        color var(--dur-base) var(--ease-out-sharp),
+        transform var(--dur-base) var(--ease-out-back) !important;
+}
+
+.lt-link:hover {
+    color: var(--lt-ink) !important;
+    transform: translateX(4px);
+}
+
+.lt-link.is-brand {
+    padding-left: 1.55em;
+}
+
+.lt-link-icon {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 1.05em;
+    height: 1.05em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+    transform: translateY(-50%) scale(1);
+    transition: transform var(--dur-fast) ease-out;
+}
+
+.lt-link-icon svg,
+.lt-link-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.lt-link-icon-layer,
+.lt-link-swap {
+    position: absolute;
+    inset: 0;
+}
+
+.lt-link:not(.has-swap):hover .lt-link-icon {
+    transform: translateY(-50%) scale(1.12);
+}
+
+.lt-link-swap {
+    opacity: 0;
+    transform: translate(-0.11em, 0.12em) scale(0.74);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lt-link.has-swap .lt-link-icon-layer,
+    .lt-link.has-swap .lt-link-swap {
+        transition:
+            transform var(--dur-fast) var(--ease-pop),
+            opacity var(--dur-quick) ease-out,
+            filter var(--dur-quick) ease-out;
+        will-change: transform, opacity, filter;
+    }
+
+    .lt-link.has-swap:hover .lt-link-icon-layer {
+        opacity: 0;
+        animation: lt-swap-blur var(--dur-fast) var(--ease-out-sharp);
+        transform: translate(0.1em, 0.1em) scale(0.74);
+    }
+
+    .lt-link.has-swap:hover .lt-link-swap {
+        opacity: 1;
+        animation: lt-swap-blur var(--dur-fast) var(--ease-out-sharp);
+        transform: translateY(-0.04em) scale(1);
+    }
+}
+
+@keyframes lt-swap-blur {
+    45% {
+        filter: blur(0.65px);
+    }
+}
+
+/* Her character, the same size as the other icons (her drawing fills its frame), centred on the row. */
+.lt-face {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.15em !important;
+    height: 1.15em !important;
+    max-width: none;
+    translate: -50% -50%;
+    object-fit: contain;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.lt-flower-icon {
+    object-fit: contain;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.lt-talk-line {
+    position: relative;
+    display: inline-block;
+}
+
+.lt-nudge {
+    position: absolute;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: -0.7em;
+    color: var(--lt-mute);
+    font-size: 14.875px;
+    line-height: 1.25;
+    white-space: nowrap;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transform: rotate(var(--nudge-tilt)) translateY(-3px);
+}
+
+.lt-nudge--wide {
+    right: calc(100% + 6px);
+    flex-direction: row-reverse;
+    transform-origin: 100%;
+}
+
+.lt-nudge--narrow {
+    left: calc(100% + 7px);
+    display: none;
+    transform-origin: 0;
+}
+
+.lt-nudge-arrow {
+    flex-shrink: 0;
+    width: 36px;
+    height: 18px;
+    opacity: 0.5;
+}
+
+.lt-flip {
+    transform: scaleX(-1);
+}
+
+@media (max-width: 639px) {
+    .lt-nudge--wide {
+        display: none;
+    }
+    .lt-nudge--narrow {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 359px) {
+    .lt-nudge--narrow .lt-nudge-arrow {
+        display: none;
+    }
+}
+
+/* ── Theme switch: two dots, a sliding thumb, an arrow hint on hover ─────── */
+
+.lt-toggle {
+    min-width: 56px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.lt-toggle:focus-visible {
+    outline: 2px solid var(--lt-accent);
+    outline-offset: 2px;
+    border-radius: 9999px;
+}
+
+.lt-toggle-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 52px;
+    height: 28px;
+    border-radius: 9999px;
+}
+
+.lt-toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: var(--lt-ink);
+    transition: transform var(--dur-mid) var(--ease-out-sharp);
+}
+
+.lt.dark .lt-toggle-thumb {
+    transform: translateX(24px);
+}
+
+.lt-toggle-icon {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    transform: translateY(-50%);
+    transition:
+        background-color var(--dur-mid) var(--ease-out-sharp),
+        opacity var(--dur-mid) var(--ease-out-back),
+        transform var(--dur-mid) var(--ease-out-back),
+        filter var(--dur-mid) var(--ease-out-back);
+}
+
+.lt-toggle-sun,
+.lt-toggle-moon {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+}
+
+.lt-toggle-sun {
+    left: 10px;
+    background: var(--lt-page);
+    opacity: 1;
+}
+
+.lt.dark .lt-toggle-sun {
+    background: var(--lt-ink);
+    opacity: 0.4;
+}
+
+.lt-toggle-moon {
+    right: 10px;
+    background: var(--lt-ink);
+    opacity: 0.4;
+}
+
+.lt.dark .lt-toggle-moon {
+    background: var(--lt-page);
+    opacity: 1;
+}
+
+.lt-toggle-arrow {
+    left: 7px;
+    color: var(--lt-page);
+    opacity: 0;
+    filter: blur(3px);
+    pointer-events: none;
+    transform: translateY(-50%) scale(0.4) rotate(20deg);
+    transition:
+        opacity var(--dur-fast) ease-out,
+        transform var(--dur-fast) ease-out,
+        filter var(--dur-fast) ease-out;
+}
+
+.lt.dark .lt-toggle-arrow {
+    left: auto;
+    right: 7px;
+    transform: translateY(-50%) scaleX(-1) scale(0.4) rotate(20deg);
+}
+
+@media (hover: hover) {
+    .lt-toggle:hover .lt-toggle-moon,
+    .lt.dark .lt-toggle:hover .lt-toggle-sun {
+        opacity: 1;
+    }
+    .lt-toggle:hover .lt-toggle-thumb {
+        transform: translateX(3px);
+    }
+    .lt.dark .lt-toggle:hover .lt-toggle-thumb {
+        transform: translateX(21px);
+    }
+    .lt-toggle:hover .lt-toggle-arrow {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(-50%);
+        transition:
+            opacity var(--dur-mid) var(--ease-out-back),
+            transform var(--dur-mid) var(--ease-out-back),
+            filter var(--dur-mid) var(--ease-out-back);
+    }
+    .lt.dark .lt-toggle:hover .lt-toggle-arrow {
+        transform: translateY(-50%) scaleX(-1);
+    }
+    .lt:not(.dark) .lt-toggle:hover .lt-toggle-sun,
+    .lt.dark .lt-toggle:hover .lt-toggle-moon {
+        opacity: 0;
+        filter: blur(3px);
+        transform: translateY(-50%) scale(0.4) rotate(-30deg);
+        transition:
+            opacity var(--dur-fast) ease-out,
+            transform var(--dur-fast) ease-out,
+            filter var(--dur-fast) ease-out;
+    }
+}
+
+.lt-toggle:active .lt-toggle-thumb {
+    transform: scaleX(1.1) scaleY(0.95);
+}
+
+.lt.dark .lt-toggle:active .lt-toggle-thumb {
+    transform: translateX(24px) scaleX(1.1) scaleY(0.95);
+}
+
+/* The theme switch spreads as a circle; nothing else in the page cross-fades. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.6s;
+}
+
+/* "Back to top": the page slides down as it jumps up. */
+[data-lt-jump='up']::view-transition-old(root) {
+    animation: lt-slide-out-down var(--dur-mid, 0.3s) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+[data-lt-jump='up']::view-transition-new(root) {
+    animation: lt-slide-in-from-top var(--dur-mid, 0.3s) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes lt-slide-out-down {
+    to {
+        opacity: 0;
+        transform: translateY(60px);
+    }
+}
+
+@keyframes lt-slide-in-from-top {
+    from {
+        opacity: 0;
+        transform: translateY(-60px);
+    }
+}
+
+/* ── Arrival: each piece rises into place in turn ─────────────────────────── */
+
+@keyframes lt-entrance {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.lt [data-entrance] {
+    animation: lt-entrance var(--dur-base) var(--ease-out-back) var(--entrance-delay, 0s) both;
+}
+
+/* ── The Index ──────────────────────────────────────────────────────────── */
+
+.lt-work {
+    padding-bottom: 136px;
+}
+
+@media (min-width: 640px) {
+    .lt-work {
+        padding-bottom: 170px;
+    }
+}
+
+.lt-index-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 25.5px;
+}
+
+@media (min-width: 1024px) {
+    .lt-index-head {
+        margin-bottom: 51px;
+    }
+}
+
+.lt-index {
+    margin: 0;
+    color: var(--lt-mute);
+    font-size: 14.875px;
+    font-weight: 500;
+    line-height: 21.25px;
+    letter-spacing: 0.1em;
+}
+
+.lt-filters {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding-bottom: 2px;
+    overflow: hidden;
+    font-size: 14.875px;
+    font-weight: 500;
+    line-height: 21.25px;
+}
+
+.lt-filter {
+    position: relative;
+    padding: 0 0 4px;
+    border: 0;
+    background: none;
+    color: var(--lt-mute);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--dur-fast) ease-out;
+}
+
+.lt-filter:hover,
+.lt-filter.is-active {
+    color: var(--lt-ink);
+}
+
+.lt-filter:focus-visible {
+    outline: 2px solid var(--lt-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.lt-filter-short {
+    display: none;
+}
+
+/* Phones: the short names, so all four fit. */
+@media (max-width: 639px) {
+    .lt-filter-long {
+        display: none;
+    }
+    .lt-filter-short {
+        display: inline;
+    }
+}
+
+.lt-filter-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--lt-ink);
+    pointer-events: none;
+    transition:
+        transform var(--dur-mid) var(--ease-out-sharp),
+        width var(--dur-mid) var(--ease-out-sharp);
+}
+
+.lt-filter-line.no-anim {
+    transition: none;
+}
+
+@media (max-width: 639px) {
+    .lt-index-head {
+        flex-wrap: wrap;
+    }
+    .lt-filters {
+        gap: 14px;
+    }
+}
+
+/* ── The showcase: her original portfolio's format (Showcase.tsx) ─────────────── */
+
+.lt-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 150px;
+}
+
+/* The Index heading and filters line up with the showcase below them. */
+.lt-work .lt-index-head {
+    width: 72.6%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.sc {
+    /* Centred, about her original's size (965 px): 40% smaller than full width, then 10% bigger twice. */
+    width: 72.6%;
+    margin: 0 auto;
+    opacity: 0;
+    transform: translateY(40px);
+    transition:
+        opacity 0.7s ease-out,
+        transform 0.7s ease-out;
+}
+
+.sc.is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* The bento: tiles on her original 959-wide grid, scaled to the page (cqw = 1% of its width). */
+.sc-bento {
+    position: relative;
+    width: 100%;
+    container-type: inline-size;
+}
+
+.sc-tile {
+    --wx: 0px;
+    --wy: 0px;
+    position: absolute;
+    z-index: 1;
+    display: block;
+    border-radius: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    transform: translate3d(var(--wx), var(--wy), 0);
+    transition: transform 0.1s ease-out;
+    will-change: transform;
+}
+
+.sc-tile:hover {
+    z-index: 10;
+}
+
+.sc-inner {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    padding: 15px;
+    border: 0.5px solid #e0d6d9;
+    border-radius: 12px;
+    background: #fff;
+    transform: translate3d(calc(var(--wx) * -1), calc(var(--wy) * -1), 0);
+    /* As on her original: only the movement eases; the shadow is there at once. */
+    transition: transform 0.1s ease-out;
+}
+
+@media (hover: hover) {
+    .sc-tile:hover .sc-inner {
+        transform: translate3d(calc(var(--wx) * -1), calc(var(--wy) * -1), 0) scale3d(1.03, 1.03, 1);
+        box-shadow:
+            0 10px 32px rgba(34, 42, 53, 0.12),
+            0 1px 1px rgba(0, 0, 0, 0.05),
+            0 0 0 1px rgba(34, 42, 53, 0.05),
+            0 4px 6px rgba(34, 42, 53, 0.08),
+            0 24px 108px rgba(47, 48, 55, 0.1);
+    }
+}
+
+.sc-tile:focus-visible {
+    outline: 3px solid var(--lt-accent);
+    outline-offset: 3px;
+}
+
+.sc-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.sc-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+}
+
+.sc-pair img {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sc-vstack {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    height: 100%;
+}
+
+.sc-vstack-top {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.sc-vstack-bottom {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.sc-greens {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    width: 100%;
+    height: 100%;
+}
+
+.sc-greens img {
+    width: 60%;
+    height: auto;
+    object-fit: contain;
+}
+
+/* The original's words tile: Lora, black, then orange italic. */
+.sc-words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font: 600 2.294cqw / 1.1 'Lora', Georgia, serif;
+    color: #000;
+}
+
+.sc-words-2 {
+    font-style: italic;
+    font-weight: 400;
+    color: #de4f14;
+}
+
+/* Apple's look, for her Apple Health concept: SF Pro, black, then Apple's system blue. */
+.sc-words--apple {
+    font: 600 2.4cqw / 1.12 -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro', 'Helvetica Neue', sans-serif;
+    letter-spacing: -0.02em;
+    color: #1d1d1f;
+    align-items: center;
+    text-align: center;
+}
+
+.sc-words--apple .sc-words-2 {
+    font-style: normal;
+    font-weight: 600;
+    color: #0071e3;
+}
+
+.sc-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+}
+
+.sc-logo img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+}
+
+.sc-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.sc-arrow svg {
+    width: 4.588cqw;
+    height: 4.588cqw;
+    transition: transform 0.4s ease;
+}
+
+.sc-text {
+    margin-top: 22px;
+}
+
+.sc-title {
+    margin: 0 0 10px;
+    font: 700 20px / 24px var(--lt-font);
+    color: var(--lt-ink);
+}
+
+.sc-desc {
+    max-width: 1000px;
+    margin: 0;
+    font: 400 16px / 22px var(--lt-font);
+    color: var(--lt-mute);
+}
+
+@media (max-width: 1023px) {
+    .sc,
+    .lt-work .lt-index-head {
+        width: 93.5%;
+    }
+}
+
+/* Phones: as on her original site's phone layout, one main picture, then the words. */
+@media (max-width: 639px) {
+    .sc,
+    .lt-work .lt-index-head {
+        width: 100%;
+    }
+    .lt-showcase {
+        gap: 120px;
+    }
+    .sc-bento {
+        aspect-ratio: auto !important;
+    }
+    .sc-tile {
+        display: none;
+        position: relative;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: var(--ar);
+        transform: none;
+    }
+    .sc-tile:first-child {
+        display: block;
+    }
+    .sc-inner {
+        padding: 12px;
+        border-radius: 12px;
+    }
+    .sc-tile,
+    .sc-media {
+        border-radius: 8px;
+    }
+    .sc-text {
+        margin-top: 14px;
+    }
+}
+
+/* Her original image trail (ImageTrail.tsx): edge to edge, a proper distance after the last project. */
+.lt-trailstrip {
+    width: 100vw;
+    margin: 150px 0 0 calc(50% - 50vw);
+    padding: 40px 0;
+    overflow: hidden;
+}
+
+.lt-trailstrip-track {
+    display: flex;
+    will-change: transform;
+}
+
+.lt-trailstrip-card {
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 24px;
+}
+
+.lt-trailstrip-card img,
+.lt-trailstrip-card video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    object-fit: cover;
+}
+
+@media (max-width: 639px) {
+    .lt-trailstrip {
+        margin-top: 100px;
+    }
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+
+.lt-foot-frame {
+    position: relative;
+    z-index: 1;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px 102px;
+}
+
+@media (min-width: 640px) {
+    .lt-foot-frame {
+        padding: 0 40px 102px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .lt-foot-frame {
+        padding: 0 100px 102px;
+    }
+}
+
+.lt-foot-tagline {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 17px;
+    margin-bottom: 17px;
+    color: var(--lt-mute);
+    font-size: 13.8125px;
+    line-height: 1.75;
+}
+
+.lt-foot-tagline > span {
+    white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+    .lt-foot-tagline > span {
+        display: none;
+    }
+}
+
+.lt-flowers {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    height: 0;
+    margin: 0 51px calc(-17px - 10px);
+    color: #ff69b4; /* hot pink, as she asked */
+}
+
+.lt-flower {
+    display: inline-flex;
+}
+
+.lt-flower svg {
+    overflow: visible;
+}
+
+.lt-fl-fill {
+    fill: currentColor;
+}
+
+.lt-fl-stem {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+/* The daisies' centres show the page through. */
+.lt-fl-hole {
+    fill: var(--lt-page);
+}
+
+.lt-flower + .lt-flower {
+    margin-left: 21.25px;
+}
+
+@media (min-width: 900px) and (max-width: 1279px) {
+    .lt-flower:nth-child(2),
+    .lt-flower:nth-child(6) {
+        display: none;
+    }
+}
+
+@media (min-width: 900px) and (max-width: 1023px) {
+    .lt-flower:nth-child(4) {
+        display: none;
+    }
+}
+
+@media (max-width: 639px) {
+    .lt-flowers {
+        margin-left: 25.5px;
+        margin-right: 25.5px;
+    }
+    .lt-flower:nth-child(2),
+    .lt-flower:nth-child(4),
+    .lt-flower:nth-child(6) {
+        display: none;
+    }
+}
+
+/* The card: pink-tinted white, solid at the top, dithering away downwards; her original ending drops into it. */
+.lt-foot {
+    /* A frosted glass container: a clear white tint that blurs the page behind, a bright rim,
+       a highlight along the top, and (::after) a soft glare in front of the pieces inside. */
+    --lt-foot-bg: #f8dbe5;
+    --lt-foot-ink: #7a0014;
+    /* No white at all: the faintest rose tint, so the frosted glass reads as glass, not a white panel. */
+    --glass: rgb(150 40 80 / 0.035);
+    --glass-rim: rgb(255 255 255 / 0.95);
+    --glass-edge: rgb(150 40 80 / 0.16);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+    overflow: hidden;
+    /* A plain round corner on every layer (and in the lens map, glass.ts), so all edges line up. */
+    border-radius: 34px;
+    container-type: inline-size;
+    background:
+
+        var(--glass);
+    /* Clear glass: only a touch of softening (Chromium adds refraction and dispersion, glass.ts). */
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 1),
+        inset 0 -1px 0 rgb(255 255 255 / 0.6),
+        inset 1px 0 0 rgb(255 255 255 / 0.7),
+        inset 0 -20px 50px rgb(255 255 255 / 0.25),
+        0 28px 70px -24px var(--glass-edge),
+        0 2px 12px var(--glass-edge);
+}
+
+/* The glass's face, in front of everything inside it: a soft diagonal glare and a fine top sheen. */
+.lt-foot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+        linear-gradient(115deg, rgb(255 255 255 / 0.05) 0%, transparent 22%, transparent 66%, rgb(255 255 255 / 0.04) 71%, transparent 78%);
+}
+
+.lt.dark .lt-foot {
+    --glass: rgb(255 255 255 / 0.01);
+    --glass-rim: rgb(255 255 255 / 0.22);
+    --glass-edge: rgb(0 0 0 / 0.5);
+    --lt-foot-ink: #f6dbe4;
+    --lt-foot-bg: #2a1a21; /* the brand icons' inner marks, dark on the light glyphs */
+    background:
+
+        var(--glass);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.35),
+        inset 0 -14px 40px rgb(255 255 255 / 0.04),
+        inset 0 0 0 1px rgb(255 255 255 / 0.06),
+        0 30px 70px -24px var(--glass-edge);
+}
+
+.lt.dark .lt-foot::after {
+    background:
+        linear-gradient(115deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0.015) 22%, transparent 40%, transparent 72%, rgb(255 255 255 / 0.03) 86%, transparent 100%),
+        radial-gradient(120% 60% at 50% -10%, rgb(255 255 255 / 0.05), transparent 60%);
+}
+
+/* With refraction (Chromium): the backdrop is bent and split into colours at the edges, kept clear. */
+.lt-foot.has-refraction {
+    -webkit-backdrop-filter: url(#lt-glass-refract) saturate(1.1);
+    backdrop-filter: url(#lt-glass-refract) saturate(1.1);
+}
+
+/* Liquid glass rim: light catching the curved edge, bright at the top left and softer at the
+   bottom right (a gradient ring), plus a soft inner shadow for the slab's depth. */
+.lt-foot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    padding: 1px;
+    pointer-events: none;
+    border-radius: inherit;
+    /* One even, soft rim all the way round: every corner as smooth as the others. */
+    background: rgb(150 40 80 / 0.14);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.lt.dark .lt-foot::before {
+    background: rgb(255 255 255 / 0.12);
+}
+
+/* The slab's inner shading (separate from the rim ring above). */
+.lt-foot {
+    box-shadow:
+
+        inset 0 -26px 50px -26px rgb(80 20 45 / 0.16),
+        0 30px 70px -26px rgb(150 40 80 / 0.22),
+        0 2px 12px rgb(150 40 80 / 0.12) !important;
+}
+
+.lt.dark .lt-foot {
+    box-shadow:
+
+        inset 0 -26px 50px -26px rgb(0 0 0 / 0.45),
+        0 30px 70px -24px rgb(0 0 0 / 0.55) !important;
+}
+
+/* Glass needs no painted fill: the dithered fill is retired. */
+.lt-foot .lt-foot-ink {
+    display: none;
+}
+
+@media (min-width: 900px) {
+    .lt-foot {
+        height: 560px;
+    }
+}
+
+
+
+.lt-foot-ink {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    -webkit-mask-image: var(--lt-dither);
+    mask-image: var(--lt-dither);
+    -webkit-mask-size: 16px 100%;
+    mask-size: 16px 100%;
+    -webkit-mask-repeat: round no-repeat;
+    mask-repeat: round no-repeat;
+}
+
+.lt-ink-fill {
+    fill: var(--lt-foot-bg);
+}
+
+.lt-foot-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 42.5px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity var(--dur-slow) ease-out,
+        transform var(--dur-slow) var(--ease-out-sharp);
+}
+
+.lt-foot-content.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+@media (min-width: 900px) {
+    .lt-foot-content {
+        padding-top: 59.5px;
+    }
+}
+
+.lt-foot-links {
+    --lt-icon-inner: var(--lt-foot-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10.625px;
+    width: 274px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    font-size: 15.9375px;
+    line-height: 1.4;
+}
+
+.lt-foot-links li {
+    padding-bottom: 4px;
+}
+
+.lt-foot-links .lt-link {
+    color: var(--lt-foot-ink) !important;
+}
+
+.lt-foot-links .lt-link:hover {
+    color: var(--lt-foot-ink) !important;
+    transform: translateY(-3px);
+}
+
+@media (min-width: 640px) {
+    .lt-foot-links {
+        width: 420px;
+    }
+}
+
+@media (min-width: 900px) {
+    .lt-foot-links {
+        flex-direction: row;
+        justify-content: center;
+        gap: 51px;
+        width: auto;
+        text-align: center;
+    }
+}
+
+.lt-top-arrow {
+    display: inline-flex;
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.375em;
+    vertical-align: -0.1em;
+}
+
+.lt-top-arrow svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Her original site's ending, in the box: the pieces that drop in. */
+.lt-drop {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.lt-drop-piece {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    transform: translate(-100vw, -400px);
+    will-change: transform;
+    transform-origin: center center;
+}
+
+.lt-drop-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.12));
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.lt-drop-piece > span {
+    font-family: 'SF Pro', -apple-system, sans-serif;
+    font-weight: 510;
+    white-space: nowrap;
+}
+
+.lt-drop-piece:focus-visible {
+    outline: 3px solid var(--lt-foot-ink);
+    outline-offset: 2px;
+}
+
+/* ── Reduced motion: everything simply there ─────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .lt *,
+    .lt *::before,
+    .lt *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+    .sc {
+        opacity: 1;
+        transform: none;
+    }
+    .lt-foot-content {
+        opacity: 1;
+        transform: none;
+    }
+    .lt-link:hover,
+    .lt-foot-links .lt-link:hover {
+        transform: none;
+    }
+}

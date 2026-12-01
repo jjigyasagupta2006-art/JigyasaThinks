@@ -1,0 +1,599 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Top-right menu, recreated from pacomepertant.com (values measured on the live
+   site, see Menu.tsx). A "menu •" pill grows into a tall rounded card anchored at
+   the same corner: a background box and a clipping box animate their width and
+   height together; the content inside never moves, so the growing card reveals it.
+   One change for this white page: the pill and the sound button get a hairline
+   ring, so they stay visible here (the reference's page is black).
+   ───────────────────────────────────────────────────────────────────────── */
+
+.wg-menu {
+    /* Grid margin: 30 px, 20 px at ≤ 900 px, 15 px at ≤ 420 px (reference). */
+    --m: 30px;
+    /* Content left padding. */
+    --pad: 45px;
+    /* Card width (reference: 4 columns + 4 gutters above 1400 px wide). */
+    --W: calc((100vw - 236px) / 3 + 64px);
+    /* Less the pill's shift on About (below), so the open card still ends a margin above the bottom. */
+    --H: calc(100vh - 2 * var(--m) - var(--wg-menu-shift, 0px));
+    --pill-w: 86.8px;
+    --pill-h: 48px;
+    --m-bg: #fafafa;
+    --m-ink: #0a0a0a;
+    /* Her /neww font, SF Pro (site.css), as everywhere on the page. */
+    --m-font: var(--font, 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif);
+    /* Its spring easing (CSS linear(), below); this cubic is the fallback. */
+    --spring: cubic-bezier(0.22, 1.08, 0.36, 1);
+    /* GSAP power2.out and power4.out. */
+    --out2: cubic-bezier(0.215, 0.61, 0.355, 1);
+    --out4: cubic-bezier(0.23, 1, 0.32, 1);
+
+    position: absolute;
+    /* On About, the pill drops below the hero's ticker, level with its availability note, while that is on screen. */
+    top: calc(var(--m) + var(--wg-menu-shift, 0px));
+    right: var(--m);
+    z-index: 30;
+    width: 0;
+    height: 0;
+    color: var(--m-ink);
+    font-family: var(--m-font);
+    letter-spacing: -0.04em;
+}
+
+@supports (height: 100dvh) {
+    .wg-menu {
+        --H: calc(100dvh - 2 * var(--m) - var(--wg-menu-shift, 0px));
+    }
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+    .wg-menu {
+        --spring: linear(0, 0.0014, 0.0055 1.03%, 0.0239, 0.053 3.44%, 0.0961 4.81%, 0.1957 7.39%, 0.4354 12.88%, 0.5484, 0.6494, 0.7362, 0.8083 23.88%, 0.8696, 0.9168 29.72%, 0.9368, 0.9536 32.81%, 0.9793 35.9%, 0.997 39.17%, 1.0084 42.77%, 1.0142 47.07%, 1.0144 53.43%, 1.0054 68.37%, 1.0019 77.3%, 0.9998 99.98%);
+    }
+}
+
+@media (max-width: 1400px) {
+    .wg-menu {
+        --W: calc(5 * (100vw - 236px) / 12 + 64px);
+    }
+}
+
+@media (max-width: 1024px) {
+    .wg-menu {
+        --W: calc(50vw - 38px);
+    }
+}
+
+@media (max-width: 900px) {
+    .wg-menu {
+        --m: 20px;
+        --pad: 20px;
+        --W: calc(100vw - 2 * var(--m));
+    }
+}
+
+@media (max-width: 420px) {
+    .wg-menu {
+        --m: 15px;
+    }
+}
+
+/* The page behind: 50% black, a touch of blur. */
+.wg-menu-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 29;
+    background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.wg-menu-overlay[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s ease, visibility 0s;
+}
+
+/* ── The card: background box + clipping box, growing from the pill ─── */
+
+.wg-menu-bg,
+.wg-menu-clip {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--pill-w);
+    height: var(--pill-h);
+    transition:
+        width 0.9s var(--spring),
+        height 1s var(--spring),
+        border-radius 0.9s ease,
+        box-shadow 0.35s ease;
+}
+
+.wg-menu-bg {
+    border-radius: 24px;
+    /* Closed, there is no pill behind "menu •" (her request): the card only shows while open,
+       and on closing it stays until it has shrunk back, then fades. */
+    background: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+    transition:
+        width 0.9s var(--spring),
+        height 1s var(--spring),
+        border-radius 0.9s ease,
+        box-shadow 0.35s ease,
+        background-color 0.2s ease 0.8s;
+}
+
+.wg-menu-clip {
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.wg-menu[data-open='true'] .wg-menu-bg,
+.wg-menu[data-open='true'] .wg-menu-clip {
+    width: var(--W);
+    height: var(--H);
+}
+
+.wg-menu[data-open='true'] .wg-menu-bg {
+    border-radius: 16px;
+    background: var(--m-bg);
+    box-shadow: inset 0 0 0 1px transparent;
+    transition:
+        width 0.9s var(--spring),
+        height 1s var(--spring),
+        border-radius 0.9s ease,
+        box-shadow 0.35s ease,
+        background-color 0.12s ease;
+}
+
+.wg-menu-content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: var(--W);
+    height: var(--H);
+    padding: 20px;
+    padding-left: var(--pad);
+    outline: none;
+}
+
+.wg-menu[data-open='true'] .wg-menu-content {
+    pointer-events: auto;
+}
+
+/* ── The three words ─────────────────────────────────────────────────── */
+
+.wg-menu-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.wg .wg-menu-link {
+    position: relative;
+    display: block;
+    width: fit-content;
+    height: 80px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--m-ink);
+    font: 500 80px / 80px var(--m-font);
+    letter-spacing: -4px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    /* Closing: out to the upper right, last word first (0.05 s apart). */
+    opacity: 0;
+    transform: translate(20px, -20px);
+    transition:
+        opacity 0.2s var(--out4) calc(var(--ri) * 0.05s),
+        transform 0.2s var(--out4) calc(var(--ri) * 0.05s),
+        padding-left 0.5s var(--spring);
+}
+
+.wg-menu[data-open='true'] .wg-menu-link {
+    opacity: 1;
+    transform: none;
+    /* Opening: in from the upper right, 0.2 s after the click, 0.1 s apart. */
+    transition:
+        opacity 0.5s var(--out2) calc(0.2s + var(--i) * 0.1s),
+        transform 0.5s var(--out2) calc(0.2s + var(--i) * 0.1s),
+        padding-left 0.5s var(--spring);
+}
+
+/* Hover: a 24 px dot grows in at the left and the word steps 40 px to the right. */
+.wg-menu-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: 24px;
+    background: var(--m-ink);
+    opacity: 0;
+    transform: translateY(-50%) scale(0);
+    transition:
+        transform 0.5s var(--spring),
+        opacity 0.5s var(--spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .wg .wg-menu-link:hover {
+        padding-left: 40px;
+    }
+    .wg-menu-link:hover::before {
+        opacity: 1;
+        transform: translateY(-50%) scale(1);
+    }
+}
+
+/* Keyboard focus shows the same dot instead of a ring (the reference has no focus style). */
+.wg .wg-menu .wg-menu-link:focus-visible {
+    padding-left: 40px;
+    outline: none;
+}
+
+.wg-menu-link:focus-visible::before {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+}
+
+/* ── Email and social buttons ────────────────────────────────────────── */
+
+.wg-menu-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    /* One line: the email on the left, the three round buttons on the right (her request). */
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    padding-left: var(--pad);
+}
+
+.wg-menu-mail,
+.wg-menu-socials {
+    opacity: 0;
+    transform: translate(10px, -10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.wg-menu[data-open='true'] .wg-menu-mail {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s ease 0.3s, transform 0.5s ease 0.3s;
+}
+
+.wg-menu[data-open='true'] .wg-menu-socials {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s ease 0.4s, transform 0.5s ease 0.4s;
+}
+
+.wg-menu-mail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--m-ink);
+    font: 500 16px / 1.25 var(--m-font);
+    letter-spacing: -0.72px;
+    text-decoration: none;
+}
+
+
+.wg-menu-socials {
+    display: flex;
+    flex: none;
+    /* Each button has 4 px either side; the last one lines up with the card's right padding. */
+    margin-right: -4px;
+}
+
+.wg-menu-social {
+    --soc-bg: #0a0a0a;
+    --soc-fg: #fafafa;
+    display: block;
+    padding: 0 4px;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wg-menu-social-in {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--soc-bg);
+    color: var(--soc-fg);
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
+.wg-menu-social-in svg {
+    display: block;
+}
+
+/* Hovering one social button turns the others pale and a little smaller. */
+.wg-menu-socials:has(.wg-menu-social:hover) .wg-menu-social:not(:hover) {
+    --soc-bg: #e6e6e6;
+    --soc-fg: #0a0a0a;
+}
+
+.wg-menu-socials:has(.wg-menu-social:hover) .wg-menu-social:not(:hover) .wg-menu-social-in {
+    transform: scale(0.9);
+}
+
+.wg-menu-mail:focus-visible,
+.wg-menu-social:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 24px;
+}
+
+/* ── The pill ("menu •") and the close button ────────────────────────── */
+
+.wg .wg-menu-open {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    width: var(--pill-w);
+    height: var(--pill-h);
+    margin: 0;
+    padding: 15px 28px 15px 15px;
+    border: 0;
+    border-radius: 100px;
+    background: transparent;
+    color: var(--m-ink);
+    font: 500 18px / 18px var(--m-font);
+    letter-spacing: -0.72px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wg-menu[data-open='true'] .wg-menu-open {
+    cursor: default;
+}
+
+.wg-menu-word {
+    display: flex;
+    /* Closing: "menu" comes back once the card is nearly a pill again. */
+    transition: opacity 0.2s ease 0.35s, transform 0.2s ease 0.35s;
+}
+
+.wg-menu[data-open='true'] .wg-menu-word {
+    opacity: 0;
+    transform: translateX(5px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.wg-menu-letter {
+    display: inline-block;
+    white-space: pre;
+}
+
+/* The close button is the pill's dot: a 48 px circle at 1/8 scale until the menu opens. */
+.wg .wg-menu-close {
+    position: absolute;
+    top: 20px;
+    right: 15px;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: none;
+    transform: scale(0.125);
+    transform-origin: top right;
+    pointer-events: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform 0.8s var(--spring),
+        right 0.8s var(--spring);
+}
+
+.wg-menu[data-open='true'] .wg-menu-close {
+    right: 20px;
+    transform: none;
+    pointer-events: auto;
+}
+
+.wg-menu-close-dot {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 24px;
+    background: var(--m-ink);
+    color: var(--m-bg);
+}
+
+.wg-menu-close svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    opacity: 0;
+    transform: rotate(-45deg);
+    transition: opacity 0.3s ease, transform 0.5s ease;
+}
+
+.wg-menu[data-open='true'] .wg-menu-close svg {
+    opacity: 1;
+    transform: none;
+}
+
+.wg-menu-close-text {
+    position: absolute;
+    left: -50px;
+    top: 50%;
+    color: var(--m-ink);
+    font: 500 18px / 18px var(--m-font);
+    letter-spacing: -0.72px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(20px, -50%);
+    transition: opacity 0.1s ease, transform 0.1s ease;
+}
+
+.wg-menu[data-open='true'] .wg-menu-close-text {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition: opacity 0.3s ease 0.2s, transform 0.3s ease 0.2s;
+}
+
+.wg .wg-menu-open:focus-visible,
+.wg .wg-menu-close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* ── Sound on/off (bottom-right, as in the reference) ────────────────── */
+
+.wg .wg-sound {
+    position: absolute;
+    right: 30px;
+    bottom: 30px;
+    /* Above the About page (20), below the open menu (29–30), as on the reference. */
+    z-index: 25;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #0a0a0a;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wg-sound-bg {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform 0.15s ease;
+}
+
+.wg-sound:hover .wg-sound-bg {
+    transform: scale(0.9);
+}
+
+.wg-sound-icon {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    animation: wg-iconfade 0.25s ease;
+}
+
+@keyframes wg-iconfade {
+    from {
+        opacity: 0;
+        filter: blur(2px);
+        transform: scale(0.8) rotate(-15deg);
+    }
+}
+
+.wg-sound-body {
+    fill: currentColor;
+}
+
+.wg-sound-wave {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.wg .wg-sound:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 50%;
+}
+
+@media (max-width: 900px) {
+    .wg .wg-sound {
+        right: 20px;
+        bottom: 20px;
+    }
+}
+
+@media (max-width: 420px) {
+    .wg .wg-sound {
+        right: 15px;
+        bottom: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wg-menu *,
+    .wg-menu-overlay,
+    .wg-sound * {
+        transition-duration: 0.01s !important;
+        transition-delay: 0s !important;
+        animation-duration: 0.01s !important;
+    }
+}
+
+/* Narrow phones: the email and the three buttons still share one line, a little smaller. */
+@media (max-width: 480px) {
+    .wg-menu-mail {
+        font-size: 13px;
+        letter-spacing: -0.4px;
+    }
+
+    .wg-menu-social {
+        padding: 0 3px;
+    }
+
+    .wg-menu-social-in {
+        width: 40px;
+        height: 40px;
+    }
+
+    .wg-menu-socials {
+        margin-right: -3px;
+    }
+}
+
+@media (max-width: 375px) {
+    .wg-menu-mail {
+        font-size: 12px;
+        letter-spacing: -0.3px;
+    }
+
+    .wg-menu-social-in {
+        width: 36px;
+        height: 36px;
+    }
+}

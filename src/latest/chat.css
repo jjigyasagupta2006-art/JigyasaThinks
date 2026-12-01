@@ -1,0 +1,532 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   "Chat with Jigyasa" (Chat.tsx), after cyze.dev's chat: the round badge with her
+   face, peeking from a corner, and the chat window. Sizes on the page's 17 px base.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.jc {
+    --jc-card: oklch(100% 0 0);
+    --jc-shadow: 0 1px 2px oklch(30% 0.04 270 / 0.1), 0 6px 20px oklch(40% 0.05 270 / 0.14);
+    --jc-size: 60px; /* a little bigger than the reference's 46.75 px, so the peek reads */
+    font-size: 14.875px;
+}
+
+.lt.dark .jc {
+    --jc-card: oklch(26% 0.03 350);
+    --jc-shadow: 0 8px 28px oklch(8% 0.025 350 / 0.28);
+}
+
+.jc[data-waiting] :is(.jc-tag, .jc-tuck, .jc-panel) {
+    visibility: hidden;
+}
+
+/* ── The badge ───────────────────────────────────────────────────────────── */
+
+.jc-tag {
+    position: fixed;
+    z-index: 60;
+    width: var(--jc-size);
+    height: var(--jc-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--jc-card);
+    box-shadow: var(--jc-shadow);
+    color: var(--lt-ink);
+    font: inherit;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        scale var(--dur-base) var(--ease-out-back),
+        translate var(--dur-slow) var(--ease-out-back),
+        background-color var(--dur-base) ease-out,
+        box-shadow var(--dur-base) ease-out;
+}
+
+.jc-tag[hidden],
+.jc-tuck[hidden],
+.jc-panel[hidden] {
+    display: none !important;
+}
+
+.jc[data-corner^='b'] .jc-tag {
+    bottom: calc(21.25px + env(safe-area-inset-bottom));
+}
+.jc[data-corner^='t'] .jc-tag {
+    top: calc(21.25px + env(safe-area-inset-top));
+}
+.jc[data-corner$='r'] .jc-tag {
+    right: calc(21.25px + env(safe-area-inset-right));
+}
+.jc[data-corner$='l'] .jc-tag {
+    left: calc(21.25px + env(safe-area-inset-left));
+}
+
+.jc-tag:active {
+    scale: 0.95;
+}
+
+.jc-tag:focus-visible {
+    outline: 2px solid var(--lt-accent);
+    outline-offset: 3px;
+}
+
+/* Peeking: mostly past the edge, her face tilted in. */
+.jc[data-peek][data-corner$='r'] .jc-tag {
+    translate: calc(var(--jc-size) * 0.36 + 21.25px) 0;
+}
+.jc[data-peek][data-corner$='l'] .jc-tag {
+    translate: calc(var(--jc-size) * -0.36 - 21.25px) 0;
+}
+.jc[data-peek] .jc-nudge {
+    display: none;
+}
+
+@media (hover: hover) {
+    .jc[data-peek][data-corner$='r'] .jc-tag:hover {
+        translate: calc(var(--jc-size) * 0.14 + 21.25px) 0;
+    }
+    .jc[data-peek][data-corner$='l'] .jc-tag:hover {
+        translate: calc(var(--jc-size) * -0.14 - 21.25px) 0;
+    }
+    .jc[data-peeked][data-corner$='r'] .jc-tag:hover .jc-tag-face {
+        rotate: -45deg;
+    }
+    .jc[data-peeked][data-corner$='l'] .jc-tag:hover .jc-tag-face {
+        rotate: 45deg;
+    }
+}
+
+.jc[data-peeked] .jc-tag {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.jc[data-peek][data-corner$='r'] .jc-tag-face {
+    rotate: -30deg;
+}
+.jc[data-peek][data-corner$='l'] .jc-tag-face {
+    rotate: 30deg;
+}
+
+/* Her face, bigger than the disc: it rises out of the top of it. */
+.jc-tag-face {
+    --head: calc(var(--jc-size) * 1.4);
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: var(--head);
+    height: var(--head);
+    pointer-events: none;
+    translate: -50%;
+    transition: rotate var(--dur-slow) var(--ease-out-back);
+    -webkit-mask:
+        linear-gradient(#000 0 0) top / 100% calc(var(--head) - var(--jc-size) / 2) no-repeat,
+        radial-gradient(circle at 50% calc(var(--head) - var(--jc-size) / 2), #000 calc(var(--jc-size) / 2 + 0.5px), transparent calc(var(--jc-size) / 2 + 1px));
+    mask:
+        linear-gradient(#000 0 0) top / 100% calc(var(--head) - var(--jc-size) / 2) no-repeat,
+        radial-gradient(circle at 50% calc(var(--head) - var(--jc-size) / 2), #000 calc(var(--jc-size) / 2 + 0.5px), transparent calc(var(--jc-size) / 2 + 1px));
+}
+
+.jc[data-peek-bare] .jc-tag-face {
+    -webkit-mask: none;
+    mask: none;
+}
+
+.jc-tag-face img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Curious when it arrives, and while hovered. */
+.jc-tag-face-curious {
+    opacity: 0;
+    transition: opacity var(--dur-fast) ease-out;
+}
+.jc-tag:is(:hover, :focus-visible) .jc-tag-face-curious,
+.jc[data-surprised] .jc-tag-face-curious,
+.jc:has(.jc-tuck:hover) .jc-tag-face-curious {
+    opacity: 1;
+}
+
+/* "Ask me anything". */
+.jc-nudge {
+    position: absolute;
+    bottom: calc(100% + 18.7px);
+    padding: 8.5px 13.6px;
+    border-radius: 19.55px;
+    corner-shape: squircle;
+    background: var(--jc-card);
+    box-shadow: var(--jc-shadow);
+    color: var(--lt-ink);
+    font-size: 13.8125px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6.8px) scale(0.96);
+    transition:
+        opacity var(--dur-fast) ease-out,
+        transform var(--dur-base) var(--ease-out-back);
+}
+.jc[data-corner$='r'] .jc-nudge {
+    right: 0;
+    transform-origin: 85% 100%;
+}
+.jc[data-corner$='l'] .jc-nudge {
+    left: 0;
+    transform-origin: 15% 100%;
+}
+.jc[data-corner^='t'] .jc-nudge {
+    top: calc(100% + 10.2px);
+    bottom: auto;
+}
+.jc-tag[data-nudge]:not(:hover) .jc-nudge {
+    opacity: 1;
+    transform: none;
+}
+
+/* The tuck button: shows on hover once the badge has settled. */
+.jc-tuck {
+    position: fixed;
+    z-index: 61;
+    display: grid;
+    place-items: center;
+    width: 24.65px;
+    height: 24.65px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in oklch, var(--lt-page) 55%, transparent);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 1px 4px oklch(30% 0.04 270 / 0.18);
+    color: var(--lt-ink);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity var(--dur-fast) ease-out 0.3s,
+        visibility 0s linear 0.5s;
+}
+.jc-tuck::before {
+    content: '';
+    position: absolute;
+    inset: -8.5px;
+    border-radius: 50%;
+}
+.jc-tuck svg {
+    width: 13.6px;
+    height: 13.6px;
+}
+.jc[data-corner$='l'] .jc-tuck svg {
+    rotate: 180deg;
+}
+.jc[data-corner^='b'] .jc-tuck {
+    bottom: calc(21.25px + var(--jc-size) - 17px + env(safe-area-inset-bottom));
+}
+.jc[data-corner^='t'] .jc-tuck {
+    top: calc(21.25px + var(--jc-size) - 17px + env(safe-area-inset-top));
+}
+.jc[data-corner$='r'] .jc-tuck {
+    right: calc(12.75px + env(safe-area-inset-right));
+}
+.jc[data-corner$='l'] .jc-tuck {
+    left: calc(12.75px + env(safe-area-inset-left));
+}
+.jc[data-settled]:not([data-peek]) :is(.jc-tag:hover, .jc-tag:focus-visible) + .jc-tuck,
+.jc[data-settled]:not([data-peek]) .jc-tuck:is(:hover, :focus-visible),
+.jc[data-settled][data-tuck-shown]:not([data-peek]) .jc-tuck {
+    opacity: 1;
+    visibility: visible;
+    transition:
+        opacity var(--dur-fast) ease-out,
+        visibility 0s;
+}
+
+/* ── The chat window ─────────────────────────────────────────────────────── */
+
+.jc-panel {
+    position: fixed;
+    z-index: 60;
+    width: min(314.5px, 100vw - 34px);
+    padding-top: 59.5px;
+}
+
+.jc-face {
+    position: absolute;
+    top: 0;
+    right: 6.8px;
+    z-index: 2;
+    width: 119px;
+    aspect-ratio: 1;
+    cursor: grab;
+    touch-action: none;
+    filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.18));
+}
+.jc[data-corner$='l'] .jc-face {
+    left: 6.8px;
+    right: auto;
+}
+.jc-face-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.jc-face-curious {
+    opacity: 0;
+    transition: opacity var(--dur-fast) ease-out;
+}
+.jc[data-poke] .jc-face-curious,
+.jc-face:hover .jc-face-curious {
+    opacity: 1;
+}
+.jc[data-dragging] .jc-face,
+.jc[data-dragging] .jc-head {
+    cursor: grabbing;
+}
+
+.jc-window {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: min(442px, 100dvh - 93.5px);
+    border-radius: 25.5px;
+    corner-shape: squircle;
+    background: var(--jc-card);
+    box-shadow: var(--jc-shadow);
+}
+
+.jc-head {
+    display: flex;
+    align-items: center;
+    gap: 4.25px;
+    min-height: 57.8px;
+    margin: 0 -6.375px;
+    padding: 8.5px 125.8px 8.5px 8.5px;
+    border-radius: 25.5px;
+    corner-shape: squircle;
+    background: var(--lt-accent);
+    color: var(--lt-page);
+    cursor: grab;
+    touch-action: none;
+}
+.jc[data-corner$='l'] .jc-head {
+    padding: 8.5px 8.5px 8.5px 125.8px;
+}
+
+.jc-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 6.8px 10.2px;
+    border: 0;
+    border-radius: 14.45px;
+    corner-shape: squircle;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease-out;
+}
+.jc-title:hover {
+    background: color-mix(in oklch, var(--lt-page) 16%, transparent);
+}
+.jc-title svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    transition: translate var(--dur-fast) var(--ease-out-sharp);
+}
+.jc-title:hover svg {
+    translate: 2px;
+}
+.jc[data-corner$='l'] .jc-title:hover svg {
+    translate: -2px;
+}
+.jc-title:focus-visible {
+    outline: 2px solid var(--lt-page);
+    outline-offset: 2px;
+}
+
+.jc-log {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6.8px;
+    min-height: 0;
+    padding: 17px 15.3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.jc-msg {
+    position: relative;
+    max-width: 88%;
+    margin: 0;
+    padding: 9.35px 14.45px;
+    border-radius: 19.55px 19.55px 19.55px 6px;
+    background: color-mix(in oklch, var(--lt-accent) 7%, var(--jc-card));
+    color: var(--lt-ink);
+    font-size: 15.9375px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    transform-origin: 0 100%;
+    animation: jc-bubble var(--dur-fast) var(--ease-out-sharp);
+}
+.lt.dark .jc-msg:not(.jc-me) {
+    background: var(--lt-page);
+}
+.jc-msg a {
+    color: var(--lt-accent);
+    text-underline-offset: 0.18em;
+    text-decoration: none;
+}
+.jc-msg a:hover {
+    text-decoration: underline 1px;
+}
+.jc-me {
+    align-self: flex-end;
+    border-radius: 19.55px 19.55px 6px 19.55px;
+    background: var(--lt-accent);
+    color: var(--lt-page);
+    transform-origin: 100% 100%;
+}
+.jc-me a {
+    color: inherit;
+}
+
+@keyframes jc-bubble {
+    from {
+        opacity: 0;
+        transform: translateY(4.25px);
+    }
+}
+
+.jc-dots {
+    display: flex;
+    gap: 4.25px;
+    padding: 14.45px 16.15px;
+}
+.jc-dots span {
+    width: 6.8px;
+    height: 6.8px;
+    border-radius: 50%;
+    background: var(--lt-mute);
+    animation: jc-dot 1s ease-in-out infinite;
+}
+.jc-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+.jc-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+@keyframes jc-dot {
+    0%,
+    60%,
+    100% {
+        opacity: 0.5;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-3.4px);
+    }
+}
+
+.jc-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 6.8px;
+    min-width: 0;
+    margin: 0 10.2px 10.2px;
+}
+.jc-field {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    min-height: 44.2px;
+    padding: 7.65px 10.2px 7.65px 18.7px;
+    border-radius: 15.3px;
+    corner-shape: squircle;
+    background: color-mix(in oklch, var(--lt-accent) 9%, var(--jc-card));
+    cursor: text;
+}
+.lt.dark .jc-field {
+    background: var(--lt-page);
+}
+.jc-field textarea {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    max-height: 4.2em;
+    padding: 0 6.8px 0 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--lt-ink);
+    font: inherit;
+    font-size: 15.9375px;
+    line-height: 1.4;
+    resize: none;
+    overflow-y: auto;
+}
+.jc-field textarea::placeholder {
+    color: var(--lt-mute);
+}
+@media (hover: none) {
+    .jc-field textarea {
+        font-size: 16px;
+    }
+}
+.jc-composer button {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44.2px;
+    height: 44.2px;
+    padding: 0;
+    border: 0;
+    border-radius: 15.3px;
+    corner-shape: squircle;
+    background: var(--lt-accent);
+    color: var(--lt-page);
+    cursor: pointer;
+    transition: opacity var(--dur-fast) ease-out;
+}
+.jc-composer button svg {
+    width: 19.55px;
+    height: 19.55px;
+}
+.jc-composer button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.jc-composer button:focus-visible {
+    outline: 2px solid var(--lt-accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jc-msg,
+    .jc-dots span {
+        animation: none;
+    }
+}

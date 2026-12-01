@@ -1,0 +1,54 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   /neww — the page around everything (NewwSite.tsx): her design tokens and the
+   one font of the whole endpoint, SF Pro (her site's own stack: "SF Pro" where
+   installed, else the system's SF). The menu, About and Works add their own
+   rules on top (menu.css, about.css, work.css).
+   ───────────────────────────────────────────────────────────────────────── */
+
+.wg {
+    --canvas: #ffffff;
+    /* A card's own colour, seen only around artwork that does not fill it. */
+    --frame: #f3f3f3;
+    --ink: #0b0b0b;
+    --mute: #8a8a8a;
+    --line: #e2e2e2;
+    --accent: #b83757;
+    --font: 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.wg *,
+.wg *::before,
+.wg *::after {
+    box-sizing: border-box;
+}
+
+.wg button,
+.wg input {
+    font: inherit;
+    color: inherit;
+}
+
+.wg-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.wg-page {
+    position: absolute;
+    inset: 0;
+}

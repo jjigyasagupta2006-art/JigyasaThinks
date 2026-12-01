@@ -1,0 +1,12 @@
+:root {
+  /* 40px at 1405px viewport (2.85vw), clamped for tiny and huge screens */
+  --grid-size: clamp(20px, 2.85vw, 60px);
+  --bar-height: clamp(28px, 3.8vh, 48px);
+}
+
+.grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(48, 48, 48, 0.0275) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(48, 48, 48, 0.0275) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}

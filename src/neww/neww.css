@@ -1,0 +1,495 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   /neww — Works. The reference's visual system (alimdesigner.com/#works): a
+   pure white canvas, frames in perspective, frame names, a selection outline
+   with handles, small link chips and a white toolbar. Her dark pink (#B83757)
+   replaces the reference's selection blue. Nothing here filters, tints or
+   overlays the artwork itself.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.wg {
+    --canvas: #ffffff;
+    /* A frame's own colour, seen only around artwork that does not fill it. */
+    --frame: #f3f3f3;
+    --card: #ffffff;
+    --ink: #0b0b0b;
+    --mute: #8a8a8a;
+    --line: #e2e2e2;
+    --hover: #efefef;
+    --accent: #b83757;
+    --font: 'Geist Variable', 'Geist', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.wg *,
+.wg *::before,
+.wg *::after {
+    box-sizing: border-box;
+}
+
+.wg button {
+    font: inherit;
+    color: inherit;
+}
+
+.wg-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.wg-room {
+    position: absolute;
+    inset: 0;
+}
+
+/* ── The hall ─────────────────────────────────────────────────────────── */
+
+.wg-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.wg-room[data-drag],
+.wg-room[data-drag] .wg-stage,
+.wg-room[data-drag] .wg-frame {
+    cursor: grabbing;
+}
+
+.wg-viewport {
+    position: absolute;
+    inset: 0;
+    perspective-origin: 50% 50%;
+}
+
+.wg-world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    transform-style: preserve-3d;
+}
+
+/*
+ * A work: one 16:9 frame for every project, flat (no shadow). Each artwork keeps
+ * its own proportions, never stretched or recoloured; how it sits in the frame
+ * (--fit, --pos, --fill, --mat) is chosen per work in projects.ts.
+ */
+.wg-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--fill, var(--frame));
+    cursor: pointer;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wg-frame[data-focus='still'] {
+    cursor: default;
+}
+
+.wg-frame img,
+.wg-frame video {
+    position: absolute;
+    left: var(--mat, 0px);
+    top: var(--mat, 0px);
+    display: block;
+    width: calc(100% - 2 * var(--mat, 0px));
+    height: calc(100% - 2 * var(--mat, 0px));
+    object-fit: var(--fit, contain);
+    object-position: var(--pos, 50% 50%);
+    clip-path: var(--clip, none);
+    pointer-events: none;
+}
+
+.wg-frame video {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.wg-frame video[data-on='true'] {
+    opacity: 1;
+}
+
+.wg-frame:focus {
+    outline: none;
+}
+
+/* ── Drawn over the hall ──────────────────────────────────────────────── */
+
+.wg-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.wg-sel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.wg-sel-box {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.wg-sel-hover {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    opacity: 0.55;
+}
+
+.wg-handle {
+    display: none;
+    fill: #fff;
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+/* The name of the work in focus, on its frame's top edge (the wide view shows none). */
+.wg-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding-bottom: 6px;
+    transform-origin: 0 0;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 14px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    color: var(--accent);
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.wg-label:not([hidden]) {
+    animation: wg-label-in 0.3s ease 0.1s both;
+}
+
+@keyframes wg-label-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.wg-label[hidden],
+.wg-badge[hidden] {
+    display: none;
+}
+
+.wg-chip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    border-radius: 7px;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+/* Only the work in focus shows its button (set from the gallery's focus state). */
+.wg-chip[data-on='true'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.35s ease 0.12s, visibility 0s;
+}
+
+.wg-chip-in {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--card);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--mute);
+    transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.wg-chip svg {
+    display: block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.wg-chip:hover .wg-chip-in,
+.wg-chip:focus-visible .wg-chip-in {
+    color: var(--ink);
+    border-color: var(--accent);
+}
+
+.wg-chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Her name tag on the work in focus, like a collaborator's cursor in a design file. */
+.wg-badge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: flex-start;
+}
+
+.wg-badge svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: var(--accent);
+    stroke: #fff;
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+
+.wg-badge span {
+    margin: 12px 0 0 -3px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #fff;
+}
+
+/* ── Interface ────────────────────────────────────────────────────────── */
+
+.wg-crumb {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    z-index: 5;
+    margin: 0;
+    font-size: 13px;
+    color: var(--mute);
+}
+
+.wg-crumb button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.wg-crumb button:hover {
+    color: var(--accent);
+}
+
+.wg-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    transform: translateX(-50%);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.22);
+}
+
+.wg-sep {
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--line);
+}
+
+.wg-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wg-icon:hover {
+    background: var(--hover);
+}
+
+.wg-icon svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.wg-help[aria-expanded='true'] {
+    color: var(--accent);
+}
+
+.wg-count {
+    min-width: 46px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.wg-count b {
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.wg button:not(.wg-frame):focus-visible,
+.wg a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* A small, quiet note about the controls. */
+.wg-note {
+    position: absolute;
+    left: 50%;
+    bottom: 76px;
+    z-index: 6;
+    width: min(390px, calc(100% - 32px));
+    padding: 14px 16px 12px;
+    transform: translateX(-50%);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px -20px rgba(0, 0, 0, 0.28);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #3a3a3a;
+    animation: wg-note-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes wg-note-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 8px);
+    }
+}
+
+.wg-note p {
+    margin: 0;
+}
+
+.wg-note-title {
+    margin-bottom: 4px !important;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.wg-note b {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.wg-note kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fafafa;
+    font-family: var(--font);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.wg-note button {
+    margin-top: 10px;
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+@media (max-width: 560px) {
+    .wg-crumb {
+        top: 12px;
+        left: 14px;
+    }
+    .wg-bar {
+        bottom: 14px;
+    }
+    .wg-note {
+        bottom: 66px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wg-label:not([hidden]),
+    .wg-note {
+        animation-duration: 0.01ms !important;
+    }
+    .wg-frame video {
+        transition: none;
+    }
+}
