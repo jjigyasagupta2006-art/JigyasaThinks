@@ -217,12 +217,12 @@ export default function Latest() {
                     <p className="lt-links" {...ent(170)}>
                         <span className="lt-talk-line">
                             <Nudge />
-                            <LinkRow href="#chat" internal summon icon={<img className="lt-face" src="/neww/about/me-full.png" alt="" draggable={false} />} swap={false}>
+                            <LinkRow href="#chat" internal summon icon={<img className="lt-face" src="/latest/icons/me.png" alt="" draggable={false} />} swap={false}>
                                 talk to the AI version of me
                             </LinkRow>
                         </span>
                         <br />
-                        <LinkRow href="/newabout" internal icon={<img className="lt-flower-icon" src="/neww/about/flower.png" alt="" draggable={false} />}>
+                        <LinkRow href="/newabout" internal icon={<img className="lt-flower-icon" src="/latest/icons/flower.png" alt="" draggable={false} />}>
                             learn a little bit about me
                         </LinkRow>
                         <br />
