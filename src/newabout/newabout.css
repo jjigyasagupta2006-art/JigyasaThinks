@@ -36,7 +36,7 @@ html.na-html body {
     position: relative;
     width: min(100%, 1100px);
     margin: 0 auto;
-    aspect-ratio: 1000 / 760;
+    aspect-ratio: 1000 / 712;
     container-type: inline-size;
 }
 
@@ -302,7 +302,7 @@ html.na-html body {
 
 .na-intro {
     width: min(100% - 40px, 620px);
-    margin: clamp(28px, 4vw, 48px) auto 0;
+    margin: clamp(16px, 2.4vw, 28px) auto 0;
     /* As in her Figma design: SF Pro Rounded 18 / 140%. */
     font: 400 18px / 1.4 ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, sans-serif;
     text-align: center;

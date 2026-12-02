@@ -5,7 +5,7 @@ import Journey from './Journey';
 import './newabout.css';
 
 /** The collage's grid height: it ends just under the polaroid (the window is 660 of it). */
-const STAGE_H = 760;
+const STAGE_H = 712;
 
 /** Her hello under the photo, in her words. */
 const INTRO =
