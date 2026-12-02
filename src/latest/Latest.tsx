@@ -25,22 +25,12 @@ import './latest.css';
  * 3D computer, its AI chat, and its illustrations (the flowers here are drawn anew).
  */
 
-const THEME_KEY = 'latest-theme';
-const FILTER_KEY = 'latest-filter';
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-function readTheme() {
-    try {
-        // Light by default; dark only once a visitor has chosen it.
-        return localStorage.getItem(THEME_KEY) === 'dark';
-    } catch {
-        return false;
-    }
-}
-
 export default function Latest() {
-    const [dark, setDark] = useState(readTheme);
+    // Every visit and every reload opens in light; the switch lasts for that page view only.
+    const [dark, setDark] = useState(false);
     const [trail] = useState(() => finePointer() && !reduced());
     const [contactOpen, setContactOpen] = useState(false);
     /** The square trail steps aside over any text (plain or clickable) and anything clickable. */
@@ -105,7 +95,7 @@ export default function Latest() {
         } catch {
             /* fine */
         }
-        rays.current = mountRays(host, { dark: readTheme() }, played ? 500 : 1800);
+        rays.current = mountRays(host, { dark: false }, played ? 500 : 1800);
         return () => {
             rays.current?.dispose();
             rays.current = null;
@@ -137,11 +127,6 @@ export default function Latest() {
         const next = !dark;
         const apply = () => {
             flushSync(() => setDark(next));
-            try {
-                localStorage.setItem(THEME_KEY, next ? 'dark' : 'light');
-            } catch {
-                /* not remembered */
-            }
         };
         const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
         if (!doc.startViewTransition || reduced()) return apply();
@@ -336,14 +321,8 @@ function Instagram() {
 // ── The Index: filters, and her projects in her original showcase format ────────
 
 function Feed() {
-    const [filter, setFilter] = useState<Filter>(() => {
-        try {
-            const f = localStorage.getItem(FILTER_KEY) as Filter | null;
-            return f && FILTERS.some((x) => x.value === f) ? f : 'all';
-        } catch {
-            return 'all';
-        }
-    });
+    // Featured on every visit and every reload.
+    const [filter, setFilter] = useState<Filter>('all');
     const shown = LATEST_WORKS.filter((w) => (filter === 'all' ? w.featured : w.kind === filter)).filter((w) => LAYOUTS[w.id]);
 
     // The underline slides under the chosen filter.
@@ -376,14 +355,7 @@ function Feed() {
         return () => window.removeEventListener('resize', on);
     }, []);
 
-    const choose = (f: Filter) => {
-        setFilter(f);
-        try {
-            localStorage.setItem(FILTER_KEY, f);
-        } catch {
-            /* fine */
-        }
-    };
+    const choose = (f: Filter) => setFilter(f);
 
     return (
         <section id="work" className="lt-work" aria-label="Work">

@@ -1019,7 +1019,8 @@ html.lt-html.lt-dark {
     z-index: 1;
     max-width: 1440px;
     margin: 0 auto;
-    padding: 0 24px 102px;
+    /* Phones: 20% less room under the glass box (82 rather than 102). */
+    padding: 0 24px 82px;
 }
 
 @media (min-width: 640px) {

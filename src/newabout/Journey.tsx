@@ -51,6 +51,9 @@ function fitTo(el: HTMLElement | null, target: number) {
     if (after > target) el.style.fontSize = `${((parseFloat(getComputedStyle(el).fontSize) * target) / after).toFixed(2)}px`;
 }
 const WIDE = 900;
+/** The dots' radius, and the least room between a dot and the words beside it. */
+const NODE_R = 6.75;
+const GAP = 24;
 
 /** Her path data with every point mapped through (x, y) → (ax·x + bx, ay·y + by). */
 function mapPath(d: string, ax: number, bx: number, ay: number, by: number) {
@@ -127,7 +130,9 @@ export default function Journey() {
                 by = P.y - FIGMA.introBottom;
                 FIGMA.stops.forEach((s, i) => {
                     const el = stops[i];
-                    el.style.left = `${fx(s.text[0])}px`;
+                    // Words keep at least GAP px clear of their dot, on whichever side they sit.
+                    const left = s.text[0] < s.marker[0] ? Math.min(s.text[0], s.marker[0] - NODE_R - GAP - s.text[2]) : Math.max(s.text[0], s.marker[0] + NODE_R + GAP);
+                    el.style.left = `${fx(left)}px`;
                     el.style.top = `${fy(s.text[1])}px`;
                     el.style.width = `${s.text[2]}px`;
                     const dt = s.date ? dates.find((d) => d.dataset.i === String(i)) : null;
@@ -141,7 +146,7 @@ export default function Journey() {
                 // The path narrowed into a 60 px gutter; its height stretched so each checkpoint's words fit.
                 ax = 52 / P.w;
                 bx = 6;
-                const gutter = 72;
+                const gutter = 84;
                 const mk = FIGMA.stops.map((s) => s.marker[1] - P.y); // marker heights along the path (local)
                 stops.forEach((el) => {
                     el.style.left = `${gutter}px`;
@@ -201,7 +206,7 @@ export default function Journey() {
                 const c = document.createElementNS(NS, 'circle');
                 c.setAttribute('cx', x.toFixed(1));
                 c.setAttribute('cy', y.toFixed(1));
-                c.setAttribute('r', '6.75');
+                c.setAttribute('r', String(NODE_R));
                 c.setAttribute('class', `jn-node${JOURNEY[i].when ? '' : ' is-open'}`);
                 nodesG.appendChild(c);
                 return c;
