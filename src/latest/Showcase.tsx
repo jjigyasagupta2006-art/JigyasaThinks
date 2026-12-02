@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react';
-import { GRID_W, type Placed, type WorkLayout } from './showcaseData';
+import { GRID_W, type Placed, type Tile as TileData, type WorkLayout } from './showcaseData';
 import type { LatestWork } from './works';
 
 /**
@@ -36,8 +36,20 @@ export default function Showcase({ work, layout }: { work: LatestWork; layout: W
                     <Tile key={i} t={t} gridH={layout.height} href={work.href} title={work.title} />
                 ))}
             </div>
+            {/* Phones: her original mobile layout, one main frame and two small ones side by side. */}
+            <div className="sc-mob">
+                <MobileFrame t={layout.mobile.main} h={layout.mobile.mainH} w={358} href={work.href} />
+                {layout.mobile.small && (
+                    <div className="sc-mob-row">
+                        {layout.mobile.small.map((t, i) => (
+                            <MobileFrame key={i} t={t} h={layout.mobile.smallH!} w={174} href={work.href} />
+                        ))}
+                    </div>
+                )}
+            </div>
             <div className="sc-text">
                 <h3 className="sc-title">{work.title}</h3>
+                <p className="sc-cat">{work.tag}</p>
                 <p className="sc-desc">{layout.description}</p>
             </div>
         </article>
@@ -83,7 +95,16 @@ function Tile({ t, gridH, href, title }: { t: Placed; gridH: number; href: strin
     );
 }
 
-function Content({ t }: { t: Placed }) {
+/** A white frame on phones, at the original's proportions (w × h at its 358 px card width). */
+function MobileFrame({ t, w, h, href }: { t: TileData; w: number; h: number; href: string }) {
+    return (
+        <a className={`sc-mtile sc-tile--${t.kind}`} style={{ aspectRatio: `${w} / ${h}` }} href={href} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
+            <Content t={t} />
+        </a>
+    );
+}
+
+function Content({ t }: { t: TileData }) {
     switch (t.kind) {
         case 'video':
             return <LazyVideo src={t.src} />;

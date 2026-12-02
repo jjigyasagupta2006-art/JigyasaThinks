@@ -935,41 +935,68 @@ html.lt-html.lt-dark {
     }
 }
 
-/* Phones: as on her original site's phone layout, one main picture, then the words. */
+/* Phones only: her original mobile frames (Showcase.tsx, MobileFrame) and the category line. */
+.sc-mob,
+.sc-cat {
+    display: none;
+}
+
+/* Phones: as her original mobile layout (MobileLayout.tsx): one main frame, then two small frames
+   side by side, then the title, the category in small capitals and the description. */
 @media (max-width: 639px) {
     .sc,
     .lt-work .lt-index-head {
         width: 100%;
     }
     .lt-showcase {
-        gap: 120px;
+        gap: 92px;
     }
     .sc-bento {
-        aspect-ratio: auto !important;
-    }
-    .sc-tile {
         display: none;
-        position: relative;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        height: auto !important;
-        aspect-ratio: var(--ar);
-        transform: none;
     }
-    .sc-tile:first-child {
+    .sc-mob {
         display: block;
     }
-    .sc-inner {
-        padding: 12px;
-        border-radius: 12px;
-    }
-    .sc-tile,
-    .sc-media {
+    .sc-mtile {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        overflow: hidden;
+        padding: 10px;
         border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 4px 5px rgb(0 0 0 / 0.05);
+    }
+    .sc-mob-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    .sc-mob-row .sc-mtile {
+        flex: 1;
+        min-width: 0;
+        padding: 9px;
+    }
+    .sc-mob-row .sc-media,
+    .sc-mob-row .sc-logo {
+        border-radius: 6px;
+    }
+    .sc-mob .sc-words--apple {
+        font-size: 19px;
     }
     .sc-text {
-        margin-top: 14px;
+        margin-top: 12px;
+    }
+    .sc-title {
+        margin-bottom: 4px;
+    }
+    .sc-cat {
+        display: block;
+        margin: 0 0 6px;
+        font: 400 11px / 20px var(--lt-font);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--lt-mute);
     }
 }
 
@@ -1005,13 +1032,19 @@ html.lt-html.lt-dark {
     .lt-trailstrip {
         margin-top: 100px;
     }
+    /* 30% smaller on phones, corners too (ImageTrail.tsx scales the cards). */
+    .lt-trailstrip-card,
+    .lt-trailstrip-card img,
+    .lt-trailstrip-card video {
+        border-radius: 17px;
+    }
 }
 
 /* ── What i bring to the table (Bring.tsx): her original About block, without its cards ── */
 
 .lt-bring {
-    /* Pulled up through .lt-main's gap (85, 136 from 640): it starts ~80 px under the trail's own 40 px padding. */
-    margin-top: -5px;
+    /* Pulled up through .lt-main's gap (85, 136 from 640): it starts 20 px (phones) or 80 px under the trail's own 40 px padding. */
+    margin-top: -65px;
     padding-bottom: 160px;
 }
 
@@ -1184,22 +1217,51 @@ html.lt-html.lt-dark {
         margin-top: -6px;
     }
 
+    /* The pills run in a rail instead (PillRail, below). */
     .lt-bring-pills {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 18px 12px;
-        max-width: 360px;
-        margin-top: 28px;
+        display: none;
+    }
+}
+
+/* Phones: her original mobile rail, the pills running past under her character (PillRail). The
+   list above is for screens from 640 px; the rail is for phones only. */
+.lt-bring-rail {
+    display: none;
+}
+
+@media (max-width: 639px) {
+    .lt-bring-stage > .lt-bring-rail {
+        display: block;
+        align-self: stretch;
+        width: 100vw;
+        margin: 22px calc(50% - 50vw) 0;
+        padding: 10px 0 20px;
+        overflow: hidden;
+        /* Vertical swipes still scroll the page; sideways ones drag the rail. */
+        touch-action: pan-y;
+        cursor: grab;
     }
 
-    .lt-pill,
-    .lt-pill.is-wide {
+    .lt-bring-rail-track {
+        display: flex;
+        align-items: center;
+        height: 60px;
+        will-change: transform;
+    }
+
+    /* The glass pill at the original rail's size (36 px tall, 16 px sides, 14 px type, 4 × 6 px apart).
+       Over the plain page a backdrop blur shows nothing, so the moving pills skip it (cheaper). */
+    .lt-pill.lt-pill--rail {
+        position: relative;
+        flex-shrink: 0;
         width: auto;
-        height: 42px;
-        padding: 0 20px;
-        rotate: calc(var(--r) / 2);
-        font-size: 16px;
+        height: 36px;
+        margin: 4px 6px;
+        padding: 0 16px;
+        rotate: var(--r);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        font-size: 14px;
     }
 }
 
