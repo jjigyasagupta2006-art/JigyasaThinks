@@ -1,0 +1,59 @@
+/* ── Bottom-edge blur (BottomBlur.tsx) ─────────────────────────────────────────
+   Seven backdrop blurs (0.5 → 24 px), each shown only in its own overlapping band, so the blur
+   deepens smoothly towards the bottom edge. No background, border or shadow: only the page,
+   diffused. Below the chat (z 60) and the contact popup. */
+
+.bottom-blur {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    height: calc(96px + env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
+}
+
+.bottom-blur > span {
+    position: absolute;
+    inset: 0;
+    -webkit-backdrop-filter: blur(var(--b));
+    backdrop-filter: blur(var(--b));
+    -webkit-mask: var(--m);
+    mask: var(--m);
+}
+
+/* Each band fades in, holds, then hands over to the next, stronger one; the last runs to the edge. */
+.bottom-blur > span:nth-child(1) {
+    --b: 0.5px;
+    --m: linear-gradient(to bottom, transparent 0%, #000 14%, #000 28%, transparent 42%);
+}
+
+.bottom-blur > span:nth-child(2) {
+    --b: 1px;
+    --m: linear-gradient(to bottom, transparent 14%, #000 28%, #000 42%, transparent 56%);
+}
+
+.bottom-blur > span:nth-child(3) {
+    --b: 2px;
+    --m: linear-gradient(to bottom, transparent 28%, #000 42%, #000 56%, transparent 70%);
+}
+
+.bottom-blur > span:nth-child(4) {
+    --b: 4px;
+    --m: linear-gradient(to bottom, transparent 42%, #000 56%, #000 70%, transparent 84%);
+}
+
+.bottom-blur > span:nth-child(5) {
+    --b: 8px;
+    --m: linear-gradient(to bottom, transparent 56%, #000 70%, #000 84%, transparent 98%);
+}
+
+.bottom-blur > span:nth-child(6) {
+    --b: 14px;
+    --m: linear-gradient(to bottom, transparent 70%, #000 84%, #000 100%);
+}
+
+.bottom-blur > span:nth-child(7) {
+    --b: 24px;
+    --m: linear-gradient(to bottom, transparent 84%, #000 100%);
+}

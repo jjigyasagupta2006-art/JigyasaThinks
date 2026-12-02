@@ -12,6 +12,7 @@ import ImageTrail from './ImageTrail';
 import Showcase from './Showcase';
 import { LAYOUTS } from './showcaseData';
 import { FILTERS, LATEST_WORKS, type Filter } from './works';
+import Bring from './Bring';
 import './latest.css';
 
 /**
@@ -226,6 +227,7 @@ export default function Latest() {
                 </section>
 
                 <Feed />
+                <Bring />
             </main>
 
             <Footer onTop={toTop} onContact={() => setContactOpen(true)} />
@@ -524,8 +526,13 @@ function Footer({ onTop, onContact }: { onTop: (e: React.MouseEvent) => void; on
                 <div className="lt-foot-content" ref={contentRef}>
                     <ul className="lt-foot-links">
                         <li>
-                            <a className="lt-link" href="/newabout">
-                                learn a little bit about me
+                            <a className="lt-link" href="/Jigyasa-Gupta-Resume.pdf" download>
+                                <span className="lt-top-arrow" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M12 4v15M6 13l6 6 6-6" />
+                                    </svg>
+                                </span>
+                                download resume
                             </a>
                         </li>
                         <li>

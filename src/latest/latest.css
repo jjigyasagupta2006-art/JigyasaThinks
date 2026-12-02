@@ -588,14 +588,9 @@ html.lt-html.lt-dark {
 
 /* ── The Index ──────────────────────────────────────────────────────────── */
 
+/* No room under the work: "What i bring to the table" follows straight after the image trail. */
 .lt-work {
-    padding-bottom: 136px;
-}
-
-@media (min-width: 640px) {
-    .lt-work {
-        padding-bottom: 170px;
-    }
+    padding-bottom: 0;
 }
 
 .lt-index-head {
@@ -1009,6 +1004,202 @@ html.lt-html.lt-dark {
 @media (max-width: 639px) {
     .lt-trailstrip {
         margin-top: 100px;
+    }
+}
+
+/* ── What i bring to the table (Bring.tsx): her original About block, without its cards ── */
+
+.lt-bring {
+    /* Pulled up through .lt-main's gap (85, 136 from 640): it starts ~80 px under the trail's own 40 px padding. */
+    margin-top: -5px;
+    padding-bottom: 160px;
+}
+
+@media (min-width: 640px) {
+    .lt-bring {
+        margin-top: -56px;
+    }
+}
+
+/* Her original heading's layout (45/50, subtitle 30), in the site's font, 20% smaller (her request). */
+.lt-bring-title {
+    margin: 0 auto;
+    font-size: clamp(17.6px, 2.56vw, 26.4px);
+    font-weight: 500;
+    line-height: 1.11;
+    letter-spacing: -0.01em;
+    text-align: center;
+    color: var(--lt-ink);
+}
+
+.lt-bring-sub {
+    display: block;
+    margin-top: 0.35em;
+    font-size: 0.667em;
+    font-weight: 300;
+    color: var(--lt-mute);
+}
+
+/* The original 1647-wide frame, rows 225 to 695: about her original's rendered size (1205 px). */
+.lt-bring-stage {
+    position: relative;
+    width: min(100%, 1205px);
+    aspect-ratio: 1647 / 470;
+    margin: 28px auto 0;
+    container-type: inline-size;
+}
+
+.lt-bring-stage > *,
+.lt-bring-pills > li {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+}
+
+.lt-bring-curve {
+    z-index: 4;
+    width: var(--w);
+    height: auto;
+    overflow: visible;
+    font-family: var(--lt-font);
+    font-size: 26px;
+    font-weight: 500;
+    fill: currentColor;
+}
+
+.lt-bring-me {
+    z-index: 3;
+    width: var(--w);
+    aspect-ratio: 306 / 301;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.12));
+    user-select: none;
+}
+
+.lt-bring-pills {
+    position: static;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A pill: the footer box's frosted glass (faint rose tint, frost, even rim, inner shading, soft
+   rose shadow), at the original pill's size, angle and type size. */
+.lt-pill {
+    --glass: rgb(150 40 80 / 0.035);
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(202 * 100cqw / 1647);
+    height: calc(62 * 100cqw / 1647);
+    border-radius: 999px;
+    rotate: var(--r);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow:
+        inset 0 -14px 26px -14px rgb(80 20 45 / 0.16),
+        0 16px 36px -14px rgb(150 40 80 / 0.24),
+        0 2px 10px rgb(150 40 80 / 0.12);
+    font-size: calc(25 * 100cqw / 1647);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--lt-accent);
+    white-space: nowrap;
+}
+
+.lt-pill.is-wide {
+    width: calc(237 * 100cqw / 1647);
+}
+
+/* Its rim, one even ring all the way round (as the footer's ::before). */
+.lt-pill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    pointer-events: none;
+    border-radius: inherit;
+    background: rgb(150 40 80 / 0.14);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Its face: the footer's faint diagonal glare. */
+.lt-pill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(115deg, rgb(255 255 255 / 0.05) 0%, transparent 22%, transparent 66%, rgb(255 255 255 / 0.04) 71%, transparent 78%);
+}
+
+.lt.dark .lt-pill {
+    --glass: rgb(255 255 255 / 0.01);
+    box-shadow:
+        inset 0 -14px 26px -14px rgb(0 0 0 / 0.45),
+        0 16px 36px -14px rgb(0 0 0 / 0.55);
+}
+
+.lt.dark .lt-pill::before {
+    background: rgb(255 255 255 / 0.12);
+}
+
+.lt.dark .lt-pill::after {
+    background: linear-gradient(115deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0.015) 22%, transparent 40%, transparent 72%, rgb(255 255 255 / 0.03) 86%, transparent 100%);
+}
+
+/* Phones: as her original mobile layout, the curved line and character centred; the pills wrap below. */
+@media (max-width: 639px) {
+    .lt-bring {
+        padding-bottom: 130px;
+    }
+
+    .lt-bring-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        aspect-ratio: auto;
+        margin-top: 20px;
+    }
+
+    .lt-bring-stage > *,
+    .lt-bring-pills > li {
+        position: relative;
+        left: auto;
+        top: auto;
+    }
+
+    .lt-bring-curve {
+        width: 260px;
+        font-size: 28px;
+    }
+
+    .lt-bring-me {
+        width: 189px;
+        margin-top: -6px;
+    }
+
+    .lt-bring-pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px 12px;
+        max-width: 360px;
+        margin-top: 28px;
+    }
+
+    .lt-pill,
+    .lt-pill.is-wide {
+        width: auto;
+        height: 42px;
+        padding: 0 20px;
+        rotate: calc(var(--r) / 2);
+        font-size: 16px;
     }
 }
 
