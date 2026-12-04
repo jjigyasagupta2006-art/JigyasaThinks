@@ -67,6 +67,9 @@ html.na-html body {
 /* ── The window ──────────────────────────────────────────────────────────── */
 
 .na-window {
+    /* The top line (Go back, flower, Product Designer): the flower's top sits at the margin and
+       the captions centre on it. The flower is 4.4% of the window's width (= 100vw). */
+    --na-line: calc(3.2% + 10px + 2.2vw - max(7px, 1.05cqw) * 0.65);
     /* Edge to edge, whatever the screen's width (the rest of the collage stays centred). */
     left: calc(50% - 50vw);
     top: 0;
@@ -121,7 +124,7 @@ html.na-html body {
     position: absolute;
     z-index: 2;
     left: 2.5%;
-    top: calc(3.2% + 10px);
+    top: var(--na-line);
     display: inline-flex;
     align-items: center;
     gap: 0.6em;
@@ -151,16 +154,10 @@ html.na-html body {
     top: calc(3.2% + 10px);
 }
 
-.na-over-c {
-    left: 50%;
-    top: calc(3.2% + 10px);
-    translate: -50%;
-    color: #fff;
-}
-
 .na-over-flower {
     left: 50%;
-    top: calc(7.2% + 10px);
+    /* Its top at the window's margin; the captions centre on it (--na-line). */
+    top: calc(3.2% + 10px);
     width: 4.4%;
     translate: -50%;
     filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25));
@@ -175,7 +172,7 @@ html.na-html body {
 
 .na-over-r {
     right: 2.5%;
-    top: calc(3.2% + 10px);
+    top: var(--na-line);
     display: flex;
     align-items: center;
     gap: 0.5cqw;
@@ -358,6 +355,7 @@ html.na-html body {
     /* A square end: the solid line stops exactly where the scroll has reached (a round end ran 7 px
        ahead, into a dot's ring before the dot knew it had been reached). */
     stroke-linecap: butt;
+    stroke-linejoin: round;
 }
 
 /* A dot: the ring, and inside it the pink that swells out from the centre like a bubble filling
@@ -519,7 +517,7 @@ html.na-html body {
     flex-wrap: wrap;
     justify-content: center;
     gap: 10px 28px;
-    padding: 40px 20px 64px;
+    padding: 40px 20px 74px;
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -534,6 +532,21 @@ html.na-html body {
 
 .na-end a:hover {
     border-bottom-color: currentColor;
+}
+
+/* Each letter can be grabbed and pulled (StretchLink.tsx). */
+.na-ch {
+    display: inline-block;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+.na-end a.is-pulling,
+.na-end a.is-pulling .na-ch {
+    cursor: grabbing;
+    border-bottom-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

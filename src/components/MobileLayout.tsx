@@ -926,7 +926,7 @@ export default function MobileLayout() {
               width: '6px', height: '6px', borderRadius: '50%',
               background: '#B83757', margin: '0 12px', display: 'inline-block',
             }} />
-            <a href="https://www.behance.net/jjigyasa" target="_blank" rel="noopener noreferrer" style={{
+            <a href="/Jigyasa-Gupta-Resume.pdf" target="_blank" rel="noopener noreferrer" style={{
               fontFamily: '"SF Pro", -apple-system, sans-serif',
               fontWeight: 400, fontSize: '12px', lineHeight: '20px',
               textDecoration: 'underline', textTransform: 'uppercase',

@@ -10,8 +10,10 @@ import { FIGMA, JOURNEY } from './journeyData';
  * left gutter and stretched to the text's height (an affine map of its control points, so every
  * curve and bend keeps its order and shape), with each checkpoint's words beside its marker.
  *
- * Scrolling turns the dots into a solid line along the path itself: a mask path with stroke-dasharray /
- * stroke-dashoffset reveals the solid pink copy up to the point level with 55% of the screen.
+ * Scrolling turns the dots into a solid line along the path itself: a mask traced through the path's
+ * own measured points reveals the solid pink copy up to the point level with 55% of the screen.
+ * (Not stroke-dashoffset: Chrome draws a dash on this path up to ~180 px further than
+ * getPointAtLength says, so the line visibly crossed rings before they lit.)
  * A checkpoint lights up when the fill reaches it. Nothing re-renders while scrolling.
  */
 
@@ -172,9 +174,8 @@ export default function Journey() {
             svg.setAttribute('height', String(Math.ceil(H)));
 
             const d = mapPath(P.d, ax, bx, ay, by);
-            for (const p of [base, full, reveal]) p.setAttribute('d', d);
+            for (const p of [base, full]) p.setAttribute('d', d);
             total = base.getTotalLength();
-            reveal.setAttribute('stroke-dasharray', `${total} ${total}`);
 
             // Her fade at the open end, over the same share of the path's height.
             const yFade = by + ay * P.h * P.fadeFrom;
@@ -263,12 +264,25 @@ export default function Journey() {
                 // long jumps still catch up quickly.
                 const diff = goal - cur;
                 const step = Math.min(Math.abs(diff) * 0.2, Math.max(24, Math.abs(diff) * 0.08));
-                cur += Math.sign(diff) * step;
+                const next = cur + Math.sign(diff) * step;
+                // Never step over a ring: stop on its edge for that frame, so it lights at the touch.
+                const ring = diff > 0 ? nodeLen.find((nl) => nl > cur && nl < next) : undefined;
+                cur = ring ?? next;
             }
             if (Math.abs(goal - cur) < 0.3) cur = goal;
             if (Math.abs(cur - last) >= 0.1) {
                 last = cur;
-                reveal.setAttribute('stroke-dashoffset', (total - cur).toFixed(1));
+                // The mask: every sample up to the tip, then the tip itself.
+                let rd = '';
+                for (const smp of samples) {
+                    if (smp.len >= cur) break;
+                    rd += `${rd ? 'L' : 'M'}${smp.x.toFixed(1)} ${smp.y.toFixed(1)}`;
+                }
+                if (cur > 0) {
+                    const tip = base.getPointAtLength(cur);
+                    rd += `${rd ? 'L' : 'M'}${tip.x.toFixed(1)} ${tip.y.toFixed(1)}`;
+                }
+                reveal.setAttribute('d', rd || 'M0 0');
                 nodeLen.forEach((nl, i) => {
                     const on = cur >= nl;
                     stops[i].classList.toggle('is-reached', on);

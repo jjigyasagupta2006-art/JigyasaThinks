@@ -25,7 +25,7 @@ export const SITE = {
     ],
     copyright: '© Jigyasa Gupta, 2026. Curated with ♥',
     /** Her live site's "Resume" buttons open Behance; no résumé file exists in the repo yet. */
-    resume: { href: 'https://www.behance.net/jjigyasa', label: 'Résumé', isFile: false },
+    resume: { href: '/Jigyasa-Gupta-Resume.pdf', label: 'Résumé', isFile: true },
 };
 
 /**

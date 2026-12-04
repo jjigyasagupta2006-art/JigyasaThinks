@@ -1006,6 +1006,24 @@ html.lt-html.lt-dark {
     margin: 150px 0 0 calc(50% - 50vw);
     padding: 40px 0;
     overflow: hidden;
+    /* It can be dragged sideways (ImageTrail.tsx); up and down still scroll the page. */
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.lt-trailstrip.is-dragging {
+    cursor: grabbing;
+}
+
+/* While held, the cards give a touch, as if pressed. */
+.lt-trailstrip-card {
+    transition: scale var(--dur-base, 0.3s) var(--ease-out-back, ease-out);
+}
+
+.lt-trailstrip.is-dragging .lt-trailstrip-card {
+    scale: 0.985;
 }
 
 .lt-trailstrip-track {

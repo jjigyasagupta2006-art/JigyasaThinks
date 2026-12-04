@@ -308,7 +308,7 @@ function DesktopApp() {
           }}
         >
           <PressableButton
-            href="https://www.behance.net/jjigyasa"
+            href="/Jigyasa-Gupta-Resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
             width={96}

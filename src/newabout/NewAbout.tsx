@@ -2,6 +2,7 @@ import '@fontsource/old-standard-tt/400.css';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { SITE } from '../neww/site';
 import Journey from './Journey';
+import StretchLink from './StretchLink';
 import './newabout.css';
 
 /** The collage's grid height: it ends just under the polaroid (the window is 660 of it). */
@@ -108,8 +109,6 @@ export default function NewAbout() {
                         Go back
                     </a>
                     <div className="na-overlay" aria-hidden="true">
-
-                        <span className="na-cap na-over-c">{SITE.name}</span>
                         <img className="na-over-flower" src="/neww/about/flower.png" alt="" />
                         <span className="na-cap na-over-r">
                             <svg viewBox="0 0 24 24" fill="currentColor">
@@ -152,13 +151,19 @@ export default function NewAbout() {
             <Journey />
 
             <nav className="na-end" aria-label="Links">
-                <a href="/">← back</a>
-                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-                {SITE.links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
-                        {l.label}
-                    </a>
-                ))}
+                <StretchLink href="/">← back</StretchLink>
+                <StretchLink href={`mailto:${SITE.email}`}>{SITE.email}</StretchLink>
+                {SITE.links
+                    .filter((l) => l.label !== 'Instagram')
+                    .map((l) => (
+                        <StretchLink key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+                            {l.label}
+                        </StretchLink>
+                    ))}
+                {/* In Instagram's place: her résumé (the same file as the home page's download). */}
+                <StretchLink href="/Jigyasa-Gupta-Resume.pdf" download>
+                    resume
+                </StretchLink>
             </nav>
         </main>
     );

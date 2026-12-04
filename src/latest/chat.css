@@ -128,9 +128,11 @@
         radial-gradient(circle at 50% calc(var(--head) - var(--jc-size) / 2), #000 calc(var(--jc-size) / 2 + 0.5px), transparent calc(var(--jc-size) / 2 + 1px));
 }
 
+/* Peeking without the disc: the drawing's own bottom edge crops her hair flat, and tilted
+   that straight cut shows. Fade the bottom out instead so the hair melts away. */
 .jc[data-peek-bare] .jc-tag-face {
-    -webkit-mask: none;
-    mask: none;
+    -webkit-mask: linear-gradient(#000 68%, transparent 96%);
+    mask: linear-gradient(#000 68%, transparent 96%);
 }
 
 .jc-tag-face img {
