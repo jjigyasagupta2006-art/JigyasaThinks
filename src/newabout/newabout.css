@@ -335,44 +335,87 @@ html.na-html body {
 .jn-full {
     fill: none;
     stroke-width: 2;
+}
+
+/* The path ahead: faint dots. */
+.jn-base {
+    stroke: var(--jn-pink);
+    stroke-opacity: 0.22;
     stroke-linecap: square;
     stroke-dasharray: 0.01 8;
 }
 
-.jn-base {
-    stroke: var(--jn-pink);
-    stroke-opacity: 0.22;
-}
-
+/* The path travelled (revealed by scrolling): a solid line, in full colour. */
 .jn-full {
     stroke: var(--jn-pink);
+    stroke-linecap: round;
 }
 
 .jn-reveal {
     fill: none;
     stroke: #fff;
     stroke-width: 14;
-    stroke-linecap: round;
+    /* A square end: the solid line stops exactly where the scroll has reached (a round end ran 7 px
+       ahead, into a dot's ring before the dot knew it had been reached). */
+    stroke-linecap: butt;
 }
 
-/* Her markers: 16 px solid pink circles. Faint until reached. */
+/* A dot: the ring, and inside it the pink that swells out from the centre like a bubble filling
+   the moment the solid line reaches it (overshoots a touch, then settles), with one soft ripple. */
+.jn-node,
+.jn-node-fill,
+.jn-node-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
 .jn-node {
     fill: #fff;
     stroke: var(--jn-pink);
     stroke-opacity: 0.35;
     stroke-width: 2.5;
-    transform-box: fill-box;
-    transform-origin: center;
     transition:
-        fill 0.35s ease,
-        stroke-opacity 0.35s ease,
-        transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        stroke-opacity 0.3s ease,
+        transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.jn-node.is-reached {
+.jn-node-fill {
     fill: var(--jn-pink);
+    transform: scale(0);
+    transition: transform 0.25s ease-in;
+}
+
+.jn-node-ripple {
+    fill: none;
+    stroke: var(--jn-pink);
+    stroke-width: 1.5;
+    opacity: 0;
+}
+
+.is-reached > .jn-node {
     stroke-opacity: 1;
     transform: scale(1.12);
+}
+
+.is-reached > .jn-node-fill {
+    transform: scale(1.12);
+    /* Quick, so the colour is there as the line arrives; the overshoot is the bubble's bounce. */
+    transition: transform 0.38s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+
+.is-reached > .jn-node-ripple {
+    animation: jn-ripple 0.8s ease-out 0.05s both;
+}
+
+@keyframes jn-ripple {
+    from {
+        opacity: 0.45;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(2.6);
+    }
 }
 
 .jn-stops {
@@ -459,8 +502,13 @@ html.na-html body {
 @media (prefers-reduced-motion: reduce) {
     .jn-stop,
     .jn-date,
-    .jn-node {
+    .jn-node,
+    .jn-node-fill,
+    .is-reached > .jn-node-fill {
         transition: none;
+    }
+    .is-reached > .jn-node-ripple {
+        animation: none;
     }
 }
 

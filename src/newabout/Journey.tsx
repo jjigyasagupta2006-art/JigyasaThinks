@@ -10,8 +10,8 @@ import { FIGMA, JOURNEY } from './journeyData';
  * left gutter and stretched to the text's height (an affine map of its control points, so every
  * curve and bend keeps its order and shape), with each checkpoint's words beside its marker.
  *
- * Scrolling fills the dots along the path itself: a mask path with stroke-dasharray /
- * stroke-dashoffset reveals the pink copy up to the point level with 55% of the screen.
+ * Scrolling turns the dots into a solid line along the path itself: a mask path with stroke-dasharray /
+ * stroke-dashoffset reveals the solid pink copy up to the point level with 55% of the screen.
  * A checkpoint lights up when the fill reaches it. Nothing re-renders while scrolling.
  */
 
@@ -97,7 +97,7 @@ export default function Journey() {
         let top = 0;
         let samples: { len: number; x: number; y: number }[] = [];
         let nodeLen: number[] = [];
-        let nodes: SVGCircleElement[] = [];
+        let nodes: SVGGElement[] = [];
 
         const refit = () => {
             if (root.clientWidth >= WIDE) {
@@ -201,41 +201,82 @@ export default function Journey() {
                 }
                 return best;
             });
+            // Fill the moment the line touches the ring, not when it reaches the centre: step back
+            // along the path from the dot's nearest point to where it first enters the ring's edge.
+            // (The ring's outer edge plus the line's half-width, measured to half a pixel.)
+            const edge = NODE_R + 1.25 + 1;
+            nodeLen = nodeLen.map((nl, k) => {
+                const [x, y] = markerPts[k];
+                let touch = nl;
+                for (let l = nl; l >= Math.max(0, nl - 40); l -= 0.5) {
+                    const pt = base.getPointAtLength(l);
+                    if (Math.hypot(pt.x - x, pt.y - y) > edge) break;
+                    touch = l;
+                }
+                return touch;
+            });
             nodesG.replaceChildren();
+            // Each dot: a ripple, the ring, and the pink that swells inside it like a bubble when reached.
             nodes = markerPts.map(([x, y], i) => {
-                const c = document.createElementNS(NS, 'circle');
-                c.setAttribute('cx', x.toFixed(1));
-                c.setAttribute('cy', y.toFixed(1));
-                c.setAttribute('r', String(NODE_R));
-                c.setAttribute('class', `jn-node${JOURNEY[i].when ? '' : ' is-open'}`);
-                nodesG.appendChild(c);
-                return c;
+                const g = document.createElementNS(NS, 'g');
+                g.setAttribute('class', `jn-node-g${JOURNEY[i].when ? '' : ' is-open'}`);
+                for (const cls of ['jn-node-ripple', 'jn-node', 'jn-node-fill']) {
+                    const c = document.createElementNS(NS, 'circle');
+                    c.setAttribute('cx', x.toFixed(1));
+                    c.setAttribute('cy', y.toFixed(1));
+                    c.setAttribute('r', String(NODE_R));
+                    c.setAttribute('class', cls);
+                    g.appendChild(c);
+                }
+                nodesG.appendChild(g);
+                return g;
             });
             top = root.getBoundingClientRect().top + scrollY;
         };
 
         let raf = 0;
         let last = -1;
+        // The line travels towards the scroll position rather than jumping there, so however far a
+        // wheel or flick scrolls in one go, each dot fills at the frame the moving tip meets its ring.
+        let cur = 0;
         const draw = () => {
             raf = 0;
-            let len = total;
+            let goal = total;
             if (!reduced) {
                 const target = scrollY + innerHeight * 0.55 - top;
-                len = 0;
-                for (const smp of samples) {
-                    if (smp.y > target) break;
-                    len = smp.len;
+                goal = 0;
+                // The exact point between samples, so the tip moves smoothly.
+                for (let n = 0; n < samples.length; n++) {
+                    const smp = samples[n];
+                    if (smp.y > target) {
+                        const prev = samples[n - 1];
+                        if (prev && smp.y > prev.y) goal = prev.len + ((target - prev.y) / (smp.y - prev.y)) * (smp.len - prev.len);
+                        break;
+                    }
+                    goal = smp.len;
                 }
             }
-            if (Math.abs(len - last) < 0.5) return;
-            last = len;
-            reveal.setAttribute('stroke-dashoffset', (total - len).toFixed(1));
-            nodeLen.forEach((nl, i) => {
-                const on = len >= nl - 1;
-                stops[i].classList.toggle('is-reached', on);
-                nodes[i]?.classList.toggle('is-reached', on);
-                dates.find((dt) => dt.dataset.i === String(i))?.classList.toggle('is-reached', on);
-            });
+            // Snap on first draw (and after a re-layout); otherwise ease, quickly, towards the goal.
+            if (last < 0 || reduced) cur = goal;
+            else {
+                // At most ~24 px a frame for short distances, so the tip is seen arriving at each dot;
+                // long jumps still catch up quickly.
+                const diff = goal - cur;
+                const step = Math.min(Math.abs(diff) * 0.2, Math.max(24, Math.abs(diff) * 0.08));
+                cur += Math.sign(diff) * step;
+            }
+            if (Math.abs(goal - cur) < 0.3) cur = goal;
+            if (Math.abs(cur - last) >= 0.1) {
+                last = cur;
+                reveal.setAttribute('stroke-dashoffset', (total - cur).toFixed(1));
+                nodeLen.forEach((nl, i) => {
+                    const on = cur >= nl;
+                    stops[i].classList.toggle('is-reached', on);
+                    nodes[i]?.classList.toggle('is-reached', on);
+                    dates.find((dt) => dt.dataset.i === String(i))?.classList.toggle('is-reached', on);
+                });
+            }
+            if (cur !== goal) raf = requestAnimationFrame(draw);
         };
         const onScroll = () => {
             if (!raf) raf = requestAnimationFrame(draw);
